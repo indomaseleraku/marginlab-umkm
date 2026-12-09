@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10B981">
+  <title>SakuRapi Cloud OS v4.0 — Aplikasi Pengeluaran Bulanan, Anti-Boncos Gaji &amp; Cloud Sync</title>
+  <meta name="description" content="Aplikasi web & PWA pencatat pengeluaran bulanan, radar safe-to-spend siklus gajian, amplop budget 50/30/20, pengawal cicilan/PayLater, dan sinkronisasi cloud lintas perangkat.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/suite.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="index.html" class="brand-mark">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>
+          </svg>
+        </span>
+        <span>SakuRapi Cloud OS</span>
+      </a>
+      <div class="suite-toolbar">
+        <button type="button" id="btnInstallPwa" class="btn btn-sky btn-sm" hidden>Install Aplikasi</button>
+        <button type="button" id="btnOpenCloudAuth" class="btn btn-secondary btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span id="cloudAccountBtnText">Akun Cloud Sync</span>
+        </button>
+        <a id="navPortalLink" href="akses-produk.html" class="btn btn-secondary btn-sm" hidden>Portal Member</a>
+        <button type="button" id="btnOpenLicense" class="btn btn-secondary btn-sm">Aktivasi Pro</button>
+        <a id="navBuyProBtn" href="https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-lifetime" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Upgrade Lifetime — Rp 49.000</a>
+        <a href="index.html" class="btn btn-secondary btn-sm">Beranda</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="suiteApp" class="suite-shell">
+    <div class="container">
+      <div class="suite-top">
+        <div>
+          <div class="status-row">
+            <span id="licenseStatusBadge" class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Mode Demo Trial</span>
+            <span id="cloudSyncBadge" class="eyebrow sky"><span class="live-dot" aria-hidden="true"></span>Penyimpanan Lokal Browser</span>
+            <span id="cycleCountdownBadge" class="eyebrow" style="color:#E2E8F0; background:var(--surface-elevated); border-color:var(--border-strong);">Siklus Gajian</span>
+          </div>
+          <h1>Command Center Pengeluaran &amp; Alokasi Gaji Bulanan</h1>
+        </div>
+        <div class="suite-toolbar">
+          <button type="button" id="btnExportCsv" class="btn btn-secondary btn-sm">Ekspor Mutasi CSV</button>
+          <button type="button" id="btnExportJson" class="btn btn-secondary btn-sm">Backup JSON</button>
+          <button type="button" id="btnImportJson" class="btn btn-secondary btn-sm">Restore JSON</button>
+          <input type="file" id="importJsonFile" accept=".json" class="visually-hidden" aria-label="Pilih file backup JSON">
+          <button type="button" id="btnPrintReport" class="btn btn-secondary btn-sm">Cetak Rapor Bulanan</button>
+          <button type="button" id="btnResetDemo" class="btn btn-secondary btn-sm">Reset Contoh</button>
+        </div>
+      </div>
+
+      <!-- SMART QUICK-PARSE NATURAL LANGUAGE BAR -->
+      <section class="quick-parse-box" aria-label="Input Transaksi Cepat">
+        <form id="quickParseForm" class="quick-parse-form">
+          <input type="text" id="quickParseInput" class="quick-parse-input" placeholder='Ketik kilat: "Kopi Kenangan 24rb qris", "Bensin Pertamax 55.000 bca", atau "Bonus Proyek +1.5jt bca"' autocomplete="off" aria-label="Ketik transaksi singkat">
+          <button type="submit" class="btn btn-primary">+ Catat Instan</button>
+        </form>
+        <div class="quick-parse-meta">
+          <span>Parser Pintar Bahasa Indonesia otomatis mendeteksi nominal (rb/jt/k), kategori pengeluaran, dan dompet pembayaran.</span>
+          <span id="quickParsePreview" class="parse-preview-chip">Siap mendeteksi otomatis...</span>
+        </div>
+      </section>
+
+      <!-- 4-KPI RADAR STRIP -->
+      <section class="suite-kpi-strip" aria-label="Indikator Utama Bulanan">
+        <div class="kpi-card accent">
+          <small>SAFE-TO-SPEND / BATAS JAJAN HARI INI</small>
+          <strong id="kpiSafeDaily">Rp 0</strong>
+          <span id="kpiSafeSub" class="kpi-sub">Sisa hari ke gajian berikutnya</span>
+        </div>
+        <div class="kpi-card sky">
+          <small>TOTAL SALDO LIKUID (SEMUA DOMPET)</small>
+          <strong id="kpiTotalBalance">Rp 0</strong>
+          <span id="kpiWalletCount" class="kpi-sub">4 dompet aktif</span>
+        </div>
+        <div class="kpi-card">
+          <small>PENGELUARAN SIKLUS INI</small>
+          <strong id="kpiCycleExpense">Rp 0</strong>
+          <span id="kpiSavingsRate" class="kpi-sub">Rasio tabungan: 0%</span>
+        </div>
+        <div class="kpi-card">
+          <small>TAGIHAN BELUM LUNAS &amp; RASIO CICILAN</small>
+          <strong id="kpiUnpaidBills">Rp 0</strong>
+          <span id="kpiDsrStatus" class="kpi-sub">DSR Cicilan: 0% (Aman)</span>
+        </div>
+      </section>
+
+      <!-- MULTI-WALLET STRIP -->
+      <section id="walletsStrip" class="wallets-strip" aria-label="Daftar Saldo Dompet"></section>
+
+      <!-- 4-TAB WORKSPACE -->
+      <section class="suite-tabs-wrap">
+        <div id="suiteTablist" class="tabs-bar" role="tablist" focusgroup="tablist nomemory" aria-label="Modul SakuRapi Cloud OS">
+          <button type="button" id="ws-tab-dash" role="tab" aria-selected="true" tabindex="0" focusgroupstart>01. Radar Burn-Rate &amp; 50/30/20</button>
+          <button type="button" id="ws-tab-tx" role="tab" aria-selected="false" tabindex="-1">02. Buku Mutasi Harian &amp; Filter</button>
+          <button type="button" id="ws-tab-budget" role="tab" aria-selected="false" tabindex="-1">03. Amplop Budget Anti-Boncos</button>
+          <button type="button" id="ws-tab-bills" role="tab" aria-selected="false" tabindex="-1">04. Tagihan, PayLater &amp; Tabungan</button>
+        </div>
+
+        <!-- TAB 1: ANALYTICS, BURN RATE & PAYDAY CYCLE SETUP -->
+        <div role="tabpanel" aria-labelledby="ws-tab-dash" tabindex="0">
+          <div class="tab-panel-inner">
+            <div class="analytics-grid">
+              <div class="dash-card">
+                <h2>Grafik Kecepatan Belanja (Burn-Rate) vs Garis Aman Gajian</h2>
+                <p class="hint" style="margin-bottom:0.65rem;">Garis hijau adalah akumulasi pengeluaran riil Anda; garis putus-putus kuning adalah jalur aman agar gaji tidak habis sebelum gajian berikutnya.</p>
+                <div class="chart-box">
+                  <svg id="burnRateSvg" viewBox="0 0 540 190" width="100%" height="190" role="img" aria-label="Grafik akumulasi pengeluaran siklus gajian"></svg>
+                </div>
+              </div>
+
+              <div class="dash-card">
+                <h2>Komposisi Aktual vs Aturan Gaji 50 / 30 / 20</h2>
+                <p class="hint" style="margin-bottom:0.5rem;">50% Kebutuhan Pokok • 30% Gaya Hidup • 20% Tabungan &amp; Cicilan Sehat</p>
+                <div class="rule-layout">
+                  <svg id="donutSvg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Diagram cincin komposisi pengeluaran"></svg>
+                  <div id="ruleBreakdownList" class="rule-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cycle-bar">
+              <div class="field">
+                <label for="cfgMonthlyIncome">Target Gaji / Pemasukan Rutin Bulanan (Rp)</label>
+                <input type="number" id="cfgMonthlyIncome" min="500000" step="250000">
+              </div>
+              <div class="field">
+                <label for="cfgPaydayDay">Tanggal Gajian Setiap Bulan (1 - 28)</label>
+                <input type="number" id="cfgPaydayDay" min="1" max="28" step="1">
+              </div>
+              <div class="field">
+                <label for="cfgSafetyBuffer">Cadangan Kas Anti-Darurat di Rekening (Rp)</label>
+                <input type="number" id="cfgSafetyBuffer" min="0" step="100000">
+              </div>
+              <button type="button" id="btnOpenAddWallet" class="btn btn-secondary btn-sm">+ Tambah Dompet / Bank</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: FULL TRANSACTION LEDGER, MANUAL FORM & MULTI-FILTER -->
+        <div role="tabpanel" aria-labelledby="ws-tab-tx" hidden="until-found">
+          <div class="tab-panel-inner">
+            <form id="manualTxForm" class="inline-form">
+              <div class="field">
+                <label for="txDate">Tanggal</label>
+                <input type="date" id="txDate" required>
+              </div>
+              <div class="field">
+                <label for="txType">Jenis</label>
+                <select id="txType">
+                  <option value="expense">Pengeluaran (-)</option>
+                  <option value="income">Pemasukan (+)</option>
+                  <option value="transfer">Transfer Dompet</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="txTitle">Keterangan Transaksi</label>
+                <input type="text" id="txTitle" placeholder="Contoh: Makan siang & parkir" required>
+              </div>
+              <div class="field">
+                <label for="txCategory">Kategori</label>
+                <select id="txCategory"></select>
+              </div>
+              <div class="field">
+                <label for="txWallet">Dompet Sumber</label>
+                <select id="txWallet"></select>
+              </div>
+              <div class="field">
+                <label for="txAmount">Nominal (Rp)</label>
+                <input type="number" id="txAmount" min="100" step="500" placeholder="35000" required>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+            </form>
+
+            <div class="filter-bar">
+              <input type="search" id="filterSearch" placeholder="Cari transaksi (kopi, bensin, gaji, shopee)..." aria-label="Cari transaksi">
+              <select id="filterType" aria-label="Filter jenis transaksi">
+                <option value="all">Semua Jenis</option>
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukan</option>
+                <option value="transfer">Transfer</option>
+              </select>
+              <select id="filterCategory" aria-label="Filter kategori">
+                <option value="all">Semua Kategori</option>
+              </select>
+              <select id="filterWallet" aria-label="Filter dompet">
+                <option value="all">Semua Dompet</option>
+              </select>
+              <span id="txCountBadge" class="mono hint" style="text-align:right;">0 transaksi</span>
+            </div>
+
+            <div class="tx-table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Keterangan</th>
+                    <th>Kategori</th>
+                    <th>Dompet</th>
+                    <th style="text-align:right;">Nominal</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: CATEGORY ENVELOPE BUDGETS & 50/30/20 AUTO-ALLOCATOR -->
+        <div role="tabpanel" aria-labelledby="ws-tab-budget" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div class="envelopes-head">
+              <div>
+                <h2 style="font-size:1.12rem; margin:0 0 0.2rem;">Amplop Anggaran Bulanan per Kategori</h2>
+                <span class="hint">Ubah angka limit kapan saja; sistem menghitung sisa jatah harian per kategori secara otomatis.</span>
+              </div>
+              <button type="button" id="btnAuto503020" class="btn btn-primary btn-sm">Bagi Otomatis Gaji 50/30/20</button>
+            </div>
+            <div id="envelopesGrid" class="envelopes-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: RECURRING BILLS, PAYLATER DSR GUARD & SAVINGS GOALS -->
+        <div role="tabpanel" aria-labelledby="ws-tab-bills" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div class="planning-split">
+              <div class="dash-card">
+                <div class="bill-row">
+                  <div>
+                    <h2>Tagihan Rutin, Langganan &amp; Cicilan/PayLater</h2>
+                    <span class="hint">Klik "Bayar &amp; Catat" untuk memotong saldo dompet dan mencatat mutasi otomatis.</span>
+                  </div>
+                  <button type="button" id="btnOpenAddBill" class="btn btn-secondary btn-sm">+ Tagihan Baru</button>
+                </div>
+                <div id="dsrAlertBox" class="sim-highlight" style="margin:0.85rem 0;"></div>
+                <div id="billsList" class="bill-list"></div>
+              </div>
+
+              <div class="dash-card">
+                <div class="bill-row">
+                  <div>
+                    <h2>Sinking Funds, Dana Darurat &amp; Impian</h2>
+                    <span class="hint">Sisihkan tabungan di awal gajian agar tidak habis terpakai belanja impulsif.</span>
+                  </div>
+                  <button type="button" id="btnOpenAddGoal" class="btn btn-primary btn-sm">+ Target Baru</button>
+                </div>
+                <div id="goalsList" class="goal-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- DIALOG 1: SUPABASE CLOUD ACCOUNT (LOGIN / REGISTER) -->
+  <dialog id="cloudAuthDialog" closedby="any" aria-labelledby="cloudAuthTitle">
+    <div class="dialog-head">
+      <h3 id="cloudAuthTitle">Sinkronisasi Cloud Lintas HP &amp; Laptop</h3>
+      <button type="button" class="dialog-close" data-close-suite-dialog aria-label="Tutup dialog akun cloud">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div id="cloudLoggedInPanel" hidden>
+        <div class="mockup-row" style="margin-bottom:0.75rem;">
+          <span>Akun Aktif</span>
+          <strong id="cloudUserEmail" class="mono" style="color:var(--accent);"></strong>
+        </div>
+        <div class="mockup-row" style="margin-bottom:1rem;">
+          <span>Status Lisensi &amp; Cloud</span>
+          <strong id="cloudUserTier" class="mono"></strong>
+        </div>
+        <div style="display:grid; gap:0.6rem;">
+          <button type="button" id="btnForceSyncNow" class="btn btn-primary btn-block">Sinkronkan ke Cloud Sekarang</button>
+          <button type="button" id="btnPullCloudNow" class="btn btn-secondary btn-block">Tarik Data Terbaru dari Cloud</button>
+          <button type="button" id="btnCloudLogout" class="btn btn-secondary btn-block">Keluar dari Akun Perangkat Ini</button>
+        </div>
+      </div>
+
+      <div id="cloudGuestPanel">
+        <div class="preset-row" style="margin-bottom:0.9rem;">
+          <button type="button" id="tabAuthLogin" class="preset-btn" aria-pressed="true">Masuk Akun</button>
+          <button type="button" id="tabAuthRegister" class="preset-btn" aria-pressed="false">Buat Akun Cloud Baru</button>
+        </div>
+        <form id="cloudAuthForm" style="display:grid; gap:0.8rem;">
+          <div class="field" id="authNameWrap" hidden>
+            <label for="authFullName">Nama Panggilan</label>
+            <input type="text" id="authFullName" placeholder="Contoh: Kimy">
+          </div>
+          <div class="field">
+            <label for="authEmail">Email Akun</label>
+            <input type="email" id="authEmail" required placeholder="nama@email.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="authPassword">Kata Sandi (Min. 6 Karakter)</label>
+            <input type="password" id="authPassword" required minlength="6" placeholder="Minimal 6 karakter" autocomplete="current-password">
+          </div>
+          <div class="field" id="authLicenseWrap" hidden>
+            <label for="authLicenseCode">Kode Lisensi Pro (Otomatis jika pakai email Mayar)</label>
+            <input type="text" id="authLicenseCode" placeholder="Kosongkan jika sudah bayar dengan email yang sama di Mayar" autocomplete="off">
+          </div>
+          <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-block">Masuk &amp; Muat Data Cloud</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 2: PRO PAYWALL & LICENSE ACTIVATION -->
+  <dialog id="paywallDialog" closedby="any" aria-labelledby="paywallTitle">
+    <div class="dialog-head">
+      <h3 id="paywallTitle">Buka Akses Penuh SakuRapi Cloud Pro</h3>
+      <button type="button" class="dialog-close" data-close-suite-dialog aria-label="Tutup dialog lisensi">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p id="paywallReason" style="margin:0; color:var(--muted); font-size:0.91rem;">
+        Upgrade sekali bayar Rp 49.000 (tanpa biaya bulanan) untuk membuka Cloud Sync lintas HP &amp; laptop, mutasi tak terbatas, semua amplop budget, ekspor CSV/JSON, serta Cetak Rapor Keuangan.
+      </p>
+      <a href="https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-lifetime" target="_blank" rel="noopener" class="btn btn-primary btn-lg btn-block">
+        Beli Lisensi Seumur Hidup via Mayar.id — Rp 49.000
+      </a>
+      <form id="mayarVerifyForm" style="display:grid; gap:0.65rem; padding-top:0.85rem; border-top:1px solid var(--border);">
+        <div class="field">
+          <label for="mayarVerifyEmail">Sudah bayar di Mayar? Verifikasi Otomatis via Email</label>
+          <span class="hint">Masukkan email yang Anda pakai saat checkout QRIS / VA Mayar untuk klaim lisensi unik otomatis.</span>
+          <input type="email" id="mayarVerifyEmail" required placeholder="email-checkout@anda.com" autocomplete="email">
+        </div>
+        <button type="submit" id="btnVerifyMayarEmail" class="btn btn-secondary btn-block">Cek Pembayaran Mayar &amp; Aktifkan Pro</button>
+      </form>
+      <form id="licenseForm" style="display:grid; gap:0.65rem; padding-top:0.85rem; border-top:1px solid var(--border);">
+        <div class="field">
+          <label for="licenseInput">Atau masukkan Kode Lisensi Pro manual</label>
+          <span class="hint">Contoh kode unik dari pembayaran Mayar: SR-8A4F-9C2E.</span>
+          <input type="text" id="licenseInput" placeholder="Contoh: SR-8A4F-9C2E" autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-secondary btn-block">Aktifkan Kode Lisensi Pro</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 3: QUICK ADD WALLET / BILL / GOAL -->
+  <dialog id="entityDialog" closedby="any" aria-labelledby="entityDialogTitle">
+    <div class="dialog-head">
+      <h3 id="entityDialogTitle">Tambah Data Baru</h3>
+      <button type="button" class="dialog-close" data-close-suite-dialog aria-label="Tutup dialog form">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="entityForm" class="dialog-body"></form>
+  </dialog>
+
+  <div id="toastRegion" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/suite-config.js"></script>
+  <script src="js/suite-state.js"></script>
+  <script src="js/suite-views.js"></script>
+  <script src="js/suite-planning.js"></script>
+  <script src="js/suite-auth.js"></script>
+</body>
+</html>

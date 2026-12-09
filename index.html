@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10B981">
+  <title>SakuRapi Cloud OS — Aplikasi Pengeluaran Bulanan, Anti-Boncos Gaji &amp; Cloud Sync</title>
+  <meta name="description" content="Bukan sekadar template Excel. Aplikasi web & PWA pengatur pengeluaran bulanan, radar safe-to-spend siklus gajian, amplop 50/30/20, dan pengawal cicilan dengan Cloud Sync seumur hidup.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="#hero" class="brand-mark">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>
+          </svg>
+        </span>
+        <span>SakuRapi ID</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Buka menu navigasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+        <a href="#masalah-solusi">Kenapa Gaji Bocor</a>
+        <a href="#simulator">Audit Gaji</a>
+        <a href="#modul-paket">Fitur Cloud App</a>
+        <a href="#ulasan">Ulasan</a>
+        <a href="#harga">Lisensi Lifetime</a>
+      </nav>
+
+      <button type="button" class="btn btn-primary btn-sm nav-cta-desktop" data-open-checkout>
+        Buka Akses Pro — Rp 49.000
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Above the Fold -->
+    <section id="hero" class="hero hero-backdrop">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">
+            <span class="live-dot" aria-hidden="true"></span>
+            Cloud Web App + Installable PWA • Bukan Sekadar File Excel
+          </span>
+          <h1>
+            Gaji Numpang Lewat Tiap Bulan? Kunci <span class="accent-text">Pengeluaran &amp; Tabungan</span> dalam 3 Detik.
+          </h1>
+          <p class="hero-sub">
+            Aplikasi pencatat pengeluaran bulanan dengan <strong>Input Pintar Bahasa Indonesia</strong>, <strong>Radar Safe-to-Spend Siklus Gajian</strong>, pengawal cicilan/PayLater, serta <strong>Cloud Sync HP &amp; Laptop</strong>—sekali bayar untuk seumur hidup tanpa biaya langganan bulanan.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg" data-open-checkout>
+              Miliki Akun Pro Lifetime — Rp 49.000
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+            <a href="app-suite.html?mode=demo" class="btn btn-secondary btn-lg">
+              Coba Live App Sekarang (Demo)
+            </a>
+          </div>
+
+          <div class="social-inline">
+            <div class="avatar-stack">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" alt="Pengguna SakuRapi 1" width="32" height="32">
+              <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80" alt="Pengguna SakuRapi 2" width="32" height="32">
+              <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80" alt="Pengguna SakuRapi 3" width="32" height="32">
+            </div>
+            <span><strong>4.9 / 5.0</strong> dari 340+ karyawan, mahasiswa &amp; keluarga muda</span>
+          </div>
+
+          <div class="trust-strip">
+            <div class="trust-item">
+              <strong>Cloud + PWA HP</strong>
+              <span>Sinkron real-time HP &amp; Laptop</span>
+            </div>
+            <div class="trust-item">
+              <strong>Rp 0 / Bulan</strong>
+              <span>Sekali bayar, hemat vs SaaS</span>
+            </div>
+            <div class="trust-item">
+              <strong>Aktif Otomatis</strong>
+              <span>QRIS, VA &amp; E-Wallet via Mayar</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive 4-Tab Cloud App Preview Window -->
+        <div id="heroShowcase" class="app-window" aria-label="Pratinjau interaktif aplikasi SakuRapi Cloud OS">
+          <div class="window-chrome">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="window-title">SakuRapi_Cloud_OS_v4.app</span>
+            <span class="mono" style="font-size:0.7rem; color:var(--sky);">CLOUD SYNC LIVE</span>
+          </div>
+
+          <div id="heroTablist" class="tabs-bar" role="tablist" focusgroup="tablist nomemory" aria-label="Pratinjau fitur aplikasi">
+            <button type="button" id="tab-quick" role="tab" aria-selected="true" tabindex="0" focusgroupstart>01. Quick-Parse</button>
+            <button type="button" id="tab-envelope" role="tab" aria-selected="false" tabindex="-1">02. Amplop Gaji</button>
+            <button type="button" id="tab-burn" role="tab" aria-selected="false" tabindex="-1">03. Burn-Rate</button>
+            <button type="button" id="tab-debt" role="tab" aria-selected="false" tabindex="-1">04. PayLater</button>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="tab-quick" tabindex="0">
+            <div class="tab-panel-inner">
+              <div class="formula-bar">
+                <span>Ketik:</span> "Kopi Kenangan 24rb qris" -> Auto-Detect 3 Detik
+              </div>
+              <table class="sheet-mini">
+                <thead>
+                  <tr><th>Mutasi Hari Ini</th><th>Kategori</th><th style="text-align:right;">Nominal</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Gaji Bulanan Masuk (BCA)</td><td>Pemasukan</td><td class="num" style="color:var(--accent);">+Rp 8.500.000</td></tr>
+                  <tr><td>Auto-Save Dana Darurat</td><td>Tabungan</td><td class="num" style="color:var(--sky);">-> Rp 1.500.000</td></tr>
+                  <tr><td>Bensin Pertamax &amp; Tol</td><td>Transport</td><td class="num">-Rp 135.000</td></tr>
+                  <tr><td>Kopi Kenangan (QRIS)</td><td>Makan &amp; Ngopi</td><td class="num">-Rp 24.000</td></tr>
+                  <tr class="total-row"><td colspan="2">SAFE-TO-SPEND / JATAH HARI INI</td><td class="num" style="color:var(--accent);">Rp 142.000</td></tr>
+                </tbody>
+              </table>
+              <div class="mockup-row">
+                <span>Siklus Gajian Tgl 25 • Sisa 16 Hari</span>
+                <strong class="mono" style="color:var(--accent);">Cloud Tersinkron</strong>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="tab-envelope" hidden="until-found">
+            <div class="tab-panel-inner">
+              <div class="formula-bar">
+                <span>Auto-Split:</span> Gaji Rp 8.500.000 -> Aturan 50 / 30 / 20
+              </div>
+              <div class="channel-bars">
+                <div class="channel-bar-item">
+                  <div class="channel-bar-head"><span>Kos, Listrik &amp; WiFi (Aman 82%)</span><strong class="mono">Rp 1.400.000 / 1,7 Jt</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:82%;"></div></div>
+                </div>
+                <div class="channel-bar-item">
+                  <div class="channel-bar-head"><span>Makan &amp; Ngopi Harian (Aman 48%)</span><strong class="mono">Rp 865.000 / 1,8 Jt</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:48%;"></div></div>
+                </div>
+                <div class="channel-bar-item">
+                  <div class="channel-bar-head"><span>Belanja &amp; Hiburan (Waspada 86%)</span><strong class="mono">Rp 950.000 / 1,1 Jt</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:86%; background:var(--warning);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="tab-burn" hidden="until-found">
+            <div class="tab-panel-inner">
+              <div class="formula-bar">
+                <span>Radar:</span> Kecepatan Belanja di Bawah Garis Plafon Gajian
+              </div>
+              <div class="chart-box">
+                <svg viewBox="0 0 360 135" width="100%" height="135" role="img" aria-label="Grafik laju pengeluaran bulanan">
+                  <line x1="28" y1="112" x2="340" y2="112" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+                  <line x1="28" y1="112" x2="340" y2="26" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <polyline points="28,108 82,96 138,84 194,72 250,60 305,49" fill="none" stroke="#10B981" stroke-width="2.6"/>
+                  <circle cx="305" cy="49" r="4" fill="#10B981"/>
+                  <text x="32" y="22" fill="#FBBF24" font-size="9.5" font-family="JetBrains Mono, monospace">Garis Batas Gaji Habis</text>
+                  <text x="196" y="88" fill="#10B981" font-size="9.5" font-family="JetBrains Mono, monospace">Pengeluaran Anda (Aman)</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="tab-debt" hidden="until-found">
+            <div class="tab-panel-inner">
+              <div class="formula-bar">
+                <span>OJK Guard:</span> Total Cicilan / Gaji = 13,5% (Sehat &lt;= 30%)
+              </div>
+              <div class="mockup-row"><span>Tagihan SPayLater (Tgl 5)</span><strong class="mono">Rp 650.000</strong></div>
+              <div class="mockup-row"><span>WiFi &amp; Streaming (Tgl 15)</span><strong class="mono">Rp 285.000</strong></div>
+              <div class="mockup-row"><span>Target Dana Darurat (45%)</span><strong class="mono" style="color:var(--sky);">Rp 13,5 Jt / 30 Jt</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Pain & Gain + Comparison Table -->
+    <section id="masalah-solusi" class="section section-surface">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Masalah &amp; Solusi Nyata</span>
+          <h2>Kenapa Gaji Naik Terus, Tapi Saldo Akhir Bulan Tetap Nol?</h2>
+          <p>Kebocoran finansial jarang terjadi karena satu belanja besar, melainkan ratusan transaksi kecil tanpa batas harian yang jelas.</p>
+        </div>
+
+        <div class="split-cards">
+          <article class="panel-card panel-pain reveal-on-scroll">
+            <h3>
+              <svg class="icon-danger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              Cara Lama yang Bikin Gagal Konsisten
+            </h3>
+            <ul id="painList" class="list-clean"></ul>
+          </article>
+
+          <article class="panel-card panel-gain reveal-on-scroll">
+            <h3>
+              <svg class="icon-success" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              Sistem Otomatis SakuRapi Cloud OS
+            </h3>
+            <ul id="gainList" class="list-clean"></ul>
+          </article>
+        </div>
+
+        <div class="table-wrapper reveal-on-scroll">
+          <table class="comparison-table">
+            <caption>Perbandingan: File Excel Manual / Aplikasi Langganan vs SakuRapi Cloud OS</caption>
+            <thead>
+              <tr>
+                <th scope="col">Aspek Penggunaan</th>
+                <th scope="col">Excel Biasa / Aplikasi Bulanan</th>
+                <th scope="col">SakuRapi Cloud OS v4.0</th>
+                <th scope="col">Dampak ke Dompet Anda</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Salary & Monthly Leakage Simulator -->
+    <section id="simulator" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Coba Audit Sekarang</span>
+          <h2>Simulator Gaji Bulanan &amp; Detektor Kebocoran Halus</h2>
+          <p>Pilih profil penghasilan atau masukkan angka bulanan Anda untuk melihat batas jajan harian (Safe-to-Spend) dan uang yang bisa diselamatkan per tahun.</p>
+        </div>
+
+        <div class="sim-grid">
+          <div class="panel-card">
+            <div class="hint" style="margin-bottom:0.55rem;">Pilih skenario cepat:</div>
+            <div id="calcPresets" class="preset-row" role="group" aria-label="Preset profil penghasilan"></div>
+
+            <form id="simForm" class="form-grid" novalidate>
+              <div class="field field-full">
+                <label for="calcName">Label Simulasi Anda</label>
+                <input type="text" id="calcName" value="Karyawan Urban (8,5 Jt)" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="calcIncome">Gaji &amp; Pemasukan / Bln (Rp)</label>
+                <span class="hint">Total take-home pay bulanan</span>
+                <input type="number" id="calcIncome" min="500000" step="250000" value="8500000">
+              </div>
+              <div class="field">
+                <label for="calcFixedNeeds">Biaya Pokok Tetap / Bln (Rp)</label>
+                <span class="hint">Kos/KPR, listrik, WiFi, bensin</span>
+                <input type="number" id="calcFixedNeeds" min="0" step="100000" value="3200000">
+              </div>
+              <div class="field">
+                <label for="calcDailyWants">Makan, Ngopi &amp; Jajan / Bln (Rp)</label>
+                <span class="hint">Kuliner, ongkir, marketplace, hiburan</span>
+                <input type="number" id="calcDailyWants" min="0" step="100000" value="2850000">
+              </div>
+              <div class="field">
+                <label for="calcDebtBills">Cicilan &amp; PayLater / Bln (Rp)</label>
+                <span class="hint">SPayLater, kartu kredit, pinjaman</span>
+                <input type="number" id="calcDebtBills" min="0" step="50000" value="1150000">
+              </div>
+              <div class="field field-full">
+                <label for="calcDaysLeft">Sisa Hari Menuju Tanggal Gajian Berikutnya (1 - 31 Hari)</label>
+                <input type="number" id="calcDaysLeft" min="1" max="31" step="1" value="15">
+              </div>
+            </form>
+          </div>
+
+          <aside class="sim-results" aria-live="polite">
+            <span id="simStatusBadge" class="sim-status healthy">STRUKTUR GAJI SEHAT</span>
+            <h3 style="margin-bottom:0.2rem;">Hasil Diagnosa Arus Gaji Anda</h3>
+            <p class="hint" style="margin-top:0;">Proporsi gaji Anda saat ini terhadap aturan sehat 50/30/20:</p>
+
+            <div class="breakdown-wrap">
+              <div class="breakdown-bar" aria-hidden="true">
+                <div id="barNeeds" class="seg-needs" style="width:38%"></div>
+                <div id="barWants" class="seg-wants" style="width:34%"></div>
+                <div id="barDebt" class="seg-debt" style="width:13%"></div>
+                <div id="barSave" class="seg-save" style="width:15%"></div>
+              </div>
+              <div class="breakdown-legend">
+                <span><i class="legend-dot" style="background:var(--info);"></i>Pokok <strong id="lblNeedsPct">38%</strong></span>
+                <span><i class="legend-dot" style="background:var(--warning);"></i>Jajan <strong id="lblWantsPct">34%</strong></span>
+                <span><i class="legend-dot" style="background:var(--danger);"></i>Cicilan <strong id="lblDebtPct">13%</strong></span>
+                <span><i class="legend-dot" style="background:var(--accent);"></i>Sisa <strong id="lblSavePct">15%</strong></span>
+              </div>
+            </div>
+
+            <div class="sim-metric-list">
+              <div class="sim-metric"><span>Total Pengeluaran Bulanan</span><strong id="outTotalSpend">Rp 7.200.000</strong></div>
+              <div class="sim-metric"><span>Batas Aman Jajan Harian (Safe-to-Spend)</span><strong id="outSafeDaily" style="color:var(--accent);">Rp 190.000 / hari</strong></div>
+              <div class="sim-metric"><span>Rasio Cicilan &amp; PayLater (Batas OJK)</span><strong id="outDsrRatio">13.5% (Aman &lt;=30%)</strong></div>
+              <div class="sim-metric"><span>Sisa Gaji / Tabungan Bersih Bulanan</span><strong id="outMonthlyLeft">Rp 1.300.000 (15.3%)</strong></div>
+            </div>
+
+            <div class="sim-highlight">
+              <small>Uang Bocor Halus yang Bisa Diselamatkan dalam 12 Bulan</small>
+              <strong id="outAnnualSaved">+Rp 9.576.000 / tahun</strong>
+              <span id="outSaveSubtext" class="hint" style="margin-top:0.25rem;">Dengan kontrol amplop harian SakuRapi Cloud OS</span>
+            </div>
+
+            <div style="display:grid; gap:0.6rem;">
+              <button type="button" class="btn btn-primary btn-block" data-open-checkout>
+                Mulai Rapikan Gaji Sekarang — Rp 49.000
+              </button>
+              <a href="app-suite.html?mode=demo" class="btn btn-secondary btn-sm btn-block">
+                Jajal Langsung Aplikasi Web &amp; Quick-Parse (Demo Gratis)
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Detail Fitur Cloud App & Bento Grid -->
+    <section id="modul-paket" class="section section-surface">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Ekosistem SakuRapi v4.0</span>
+          <h2>Aplikasi Cloud Lengkap di HP &amp; Laptop — Bukan Sekadar Spreadsheet</h2>
+          <p>Klik tombol cuplikan pada tiap kartu untuk melihat cara kerja mesin Cloud Sync, Quick-Parse, dan pengawal anggaran harian.</p>
+        </div>
+
+        <div id="modulesGrid" class="modules-bento"></div>
+      </div>
+    </section>
+
+    <!-- Social Proof & Creator Profile -->
+    <section id="ulasan" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Bukti Pengguna</span>
+          <h2>Dipakai Harian untuk Menghentikan Gaji Habis Sebelum Tanggal Tua</h2>
+          <p>Dirancang khusus mengikuti kebiasaan transaksi QRIS, e-wallet, siklus gajian tanggal 25, dan PayLater di Indonesia.</p>
+        </div>
+
+        <div class="creator-box reveal-on-scroll">
+          <img class="creator-photo" src="https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=900&q=85" alt="Foto Founder SakuRapi ID" loading="lazy" width="88" height="88">
+          <div>
+            <span class="badge-format">FOUNDER &amp; PRODUCT CREATOR</span>
+            <h3 style="margin-bottom:0.35rem;">Kimy Eka Ardiansyah — Creator SakuRapi Cloud OS</h3>
+            <p style="margin:0; color:var(--muted); font-size:0.93rem;">
+              Membangun SakuRapi agar siapa pun bisa mencatat pengeluaran secepat mengetik pesan chat, memantau batas jajan harian secara jujur, dan mengumpulkan dana darurat tanpa dipalak biaya aplikasi bulanan.
+            </p>
+          </div>
+          <div class="mono" style="font-size:0.84rem; color:var(--accent); display:grid; gap:0.35rem;">
+            <div><strong>340+</strong> Akun Cloud Aktif</div>
+            <div><strong>4.9 / 5.0</strong> Rating Pengguna</div>
+          </div>
+        </div>
+
+        <div id="proofGrid" class="proof-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. Penawaran Harga & Skema Pembayaran Mayar -->
+    <section id="harga" class="section section-surface">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Lisensi Seumur Hidup • Hemat 67%</span>
+          <h2>Bayar Sekali Seharga Dua Gelas Kopi, Pakai Seumur Hidup</h2>
+          <p>Berhenti membayar aplikasi keuangan Rp 600.000+ setiap tahun. Satu kali cegah belanja impulsif minggu ini sudah balik modal berkali-kali lipat.</p>
+        </div>
+
+        <div class="pricing-wrap">
+          <div class="pricing-card reveal-on-scroll">
+            <span class="badge-format">AKSES CLOUD LIFETIME • TANPA BIAYA BULANAN</span>
+            <h3 style="font-size:1.45rem; margin-bottom:0.3rem;">SakuRapi Cloud OS v4.0 — Pro Lifetime</h3>
+            <div class="price-row">
+              <span class="price-main">Rp 49.000</span>
+              <span class="price-anchor">Rp 149.000</span>
+            </div>
+            <p class="hint" style="margin-bottom:1.25rem;">Sekali bayar untuk selamanya. Aktivasi akun Cloud instan 24/7.</p>
+
+            <ul class="list-clean" style="margin-bottom:1.25rem;">
+              <li>
+                <svg class="list-icon icon-success" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Akun SakuRapi Cloud Sync + PWA (HP &amp; Laptop)</strong> — Sinkronisasi database real-time lintas perangkat, multi-dompet &amp; mutasi tanpa batas</span>
+              </li>
+              <li>
+                <svg class="list-icon icon-success" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Mesin Quick-Parse Bahasa Indonesia &amp; Amplop 50/30/20</strong> — Input 3 detik, radar Safe-to-Spend tanggal gajian, &amp; grafik Burn-Rate 30 hari</span>
+              </li>
+              <li>
+                <svg class="list-icon icon-success" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Pengawal PayLater/Tagihan + Bonus Offline Kit</strong> — Meteran rasio cicilan OJK, Goal Tracker, Ekspor CSV/JSON, plus Workbook Net-Worth (.xlsx) &amp; Panduan (.pdf)</span>
+              </li>
+            </ul>
+
+            <div class="hint">Metode Pembayaran Otomatis via Mayar.id:</div>
+            <div id="paymentPills" class="payment-pills"></div>
+
+            <div class="cta-stack">
+              <button type="button" class="btn btn-primary btn-lg btn-block" data-open-checkout>
+                Ambil Lisensi Lifetime Sekarang — Rp 49.000
+              </button>
+              <a href="https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-lifetime" target="_blank" rel="noopener" class="btn btn-secondary btn-block" data-mayar-link>
+                Checkout Langsung via Gerbang Mayar.id
+              </a>
+            </div>
+          </div>
+
+          <div id="faq">
+            <h3 id="faq-heading" style="font-size:1.45rem; margin-bottom:1rem;">Pertanyaan yang Sering Diajukan</h3>
+            <div id="faqList" class="faq-list" role="group" aria-labelledby="faq-heading"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div><strong>SakuRapi ID</strong> — Aplikasi Cloud Pengeluaran Bulanan, Budgeting Gaji &amp; Dana Darurat.</div>
+      <div class="footer-actions">
+        <a href="app-suite.html?mode=demo" class="mono">Coba Web App</a>
+        <a href="#harga" class="mono">Lisensi Lifetime</a>
+        <button type="button" id="openConfigMayar">Konfigurasi Tautan Mayar</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dialog 1: Preview Isi Modul -->
+  <dialog id="previewDialog" closedby="any" aria-labelledby="previewTitle">
+    <div class="dialog-head">
+      <h3 id="previewTitle">Detail Modul Aplikasi</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Tutup pratinjau">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div id="previewRows" style="display:grid; gap:0.55rem;"></div>
+      <button type="button" class="btn btn-primary btn-block" data-close-dialog data-open-checkout>
+        Buka Akses Penuh SakuRapi Pro — Rp 49.000
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Dialog 2: Pre-Checkout Mayar -->
+  <dialog id="checkoutDialog" closedby="any" aria-labelledby="checkoutTitle">
+    <div class="dialog-head">
+      <h3 id="checkoutTitle">Aktivasi Lisensi Lifetime via Mayar.id</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Tutup dialog checkout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="checkoutForm" class="dialog-body" novalidate>
+      <div class="mockup-row">
+        <span>SakuRapi Cloud OS v4.0 — Lisensi Pro Lifetime</span>
+        <strong class="mono" style="color:var(--accent);">Rp 49.000</strong>
+      </div>
+      <div class="field">
+        <label for="buyerEmail">Email Aktivasi Akun Cloud &amp; Bukti Pembelian</label>
+        <span id="buyer-email-hint" class="hint">Kode lisensi Pro &amp; portal akses langsung terbuka otomatis begitu pembayaran selesai.</span>
+        <input type="email" id="buyerEmail" name="email" required autocomplete="email" placeholder="nama@emailanda.com" aria-describedby="buyer-email-hint" data-error="buyer-email-error">
+        <div id="buyer-email-error" class="error-msg">
+          <svg role="img" aria-label="Error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Masukkan alamat email aktif dengan format nama@domain.com.</span>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">
+        Lanjut Pembayaran QRIS / VA di Mayar.id
+      </button>
+      <div class="hint" style="text-align:center;">
+        Checkout resmi: <span id="activeMayarUrlText" class="mono"></span>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog 3: Konfigurasi Tautan Mayar -->
+  <dialog id="configMayarDialog" closedby="any" aria-labelledby="configTitle">
+    <div class="dialog-head">
+      <h3 id="configTitle">Tautan Checkout Mayar.id</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Tutup konfigurasi">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="configMayarForm" class="dialog-body" novalidate>
+      <div class="field">
+        <label for="mayarUrlInput">URL Produk / Checkout Link Mayar</label>
+        <span id="mayar-url-hint" class="hint">Contoh: https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-lifetime</span>
+        <input type="url" id="mayarUrlInput" required placeholder="https://..." aria-describedby="mayar-url-hint" data-error="mayar-url-error">
+        <div id="mayar-url-error" class="error-msg">
+          <svg role="img" aria-label="Error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Masukkan URL lengkap yang diawali https://</span>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Simpan Tautan Checkout</button>
+    </form>
+  </dialog>
+
+  <div id="toastRegion" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

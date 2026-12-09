@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10B981">
+  <title>Portal Member Resmi — SakuRapi Cloud OS v4.0 (Pro Lifetime)</title>
+  <meta name="description" content="Halaman verifikasi pembayaran Mayar.id, aktivasi akun Cloud Sync, dan unduhan bonus offline kit bagi pembeli resmi SakuRapi Cloud OS.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="index.html" class="brand-mark">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>
+          </svg>
+        </span>
+        <span>SakuRapi ID</span>
+      </a>
+      <div style="display:flex; gap:0.65rem;">
+        <a href="app-suite.html" class="btn btn-primary btn-sm">Buka Aplikasi</a>
+        <a href="index.html" class="btn btn-secondary btn-sm">Halaman Utama</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="max-width:920px;">
+      <!-- STATE A: VERIFIKASI PEMBAYARAN MAYAR (LOCKED BY DEFAULT) -->
+      <section id="portalGateCard">
+        <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Portal Member Resmi • Verifikasi Pembayaran Mayar.id</span>
+        <h1 style="margin:0.9rem 0 0.85rem; font-size:clamp(1.9rem,3.6vw,2.7rem);">
+          Aktifkan Akun Cloud Pro SakuRapi Anda
+        </h1>
+        <p style="color:var(--muted); margin:0 0 1.75rem; font-size:1.01rem;">
+          Masukkan <strong>email yang Anda gunakan saat pembayaran di Mayar.id</strong> beserta kata sandi untuk mengaktifkan Akun Cloud Pro Seumur Hidup dan membuka akses unduhan Bonus Offline Kit.
+        </p>
+
+        <div class="pricing-card" style="margin-bottom:1.5rem;">
+          <span class="badge-format">VERIFIKASI OTOMATIS WEBHOOK MAYAR -> SUPABASE</span>
+          <h2 style="font-size:1.4rem; margin:0 0 0.45rem;">Klaim Lisensi Pro &amp; Masuk Portal Member</h2>
+          <p class="hint" style="margin:0 0 1.2rem;">
+            Jika ini pertama kalinya Anda masuk setelah bayar, kata sandi di bawah akan langsung dipakai membuat Akun Cloud Pro baru Anda. Jika sudah punya akun, masukkan kata sandi akun Anda.
+          </p>
+
+          <form id="portalClaimForm" style="display:grid; gap:0.9rem;">
+            <div class="field">
+              <label for="portalEmail">Email Checkout Mayar.id</label>
+              <input type="email" id="portalEmail" required autocomplete="email" placeholder="nama@emailanda.com">
+            </div>
+            <div class="field">
+              <label for="portalFullName">Nama Panggilan (Opsional untuk akun baru)</label>
+              <input type="text" id="portalFullName" autocomplete="name" placeholder="Contoh: Kimy">
+            </div>
+            <div class="field">
+              <label for="portalPassword">Kata Sandi Akun Cloud (Min. 6 Karakter)</label>
+              <input type="password" id="portalPassword" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter">
+            </div>
+            <button type="submit" id="portalClaimBtn" class="btn btn-primary btn-lg btn-block">
+              Verifikasi Pembayaran &amp; Buka Akses Pro
+            </button>
+          </form>
+
+          <p id="portalGateStatus" class="hint" style="margin:0.95rem 0 0;" aria-live="polite"></p>
+
+          <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+            <span class="hint" style="margin:0;">Belum menyelesaikan pembayaran lisensi Rp 49.000?</span>
+            <a href="https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-lifetime" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+              Checkout Resmi via Mayar.id
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATE B: DASHBOARD MEMBER PRO TERVERIFIKASI SERVER (HIDDEN BY DEFAULT) -->
+      <section id="portalUnlockedArea" hidden>
+        <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Pembayaran Terverifikasi • Lisensi Pro Seumur Hidup Aktif</span>
+        <h1 style="margin:0.9rem 0 0.85rem; font-size:clamp(1.9rem,3.6vw,2.75rem);">
+          Selamat Datang di Portal Member SakuRapi Cloud OS v4.0
+        </h1>
+        <p style="color:var(--muted); margin:0 0 1.75rem; font-size:1.01rem;">
+          Akun Cloud Pro Anda telah diverifikasi oleh server. Buka aplikasi utama untuk mulai mencatat pengeluaran dengan sinkronisasi lintas HP &amp; laptop, atau unduh paket bonus offline di bawah.
+        </p>
+
+        <div class="pricing-card" style="margin-bottom:1.75rem;">
+          <span class="badge-format">PRODUK UTAMA • CLOUD WEB APP + INSTALLABLE PWA</span>
+          <h2 style="font-size:1.55rem; margin:0 0 0.45rem;">SakuRapi Cloud OS (HP Android, iPhone &amp; Laptop)</h2>
+          <p style="color:var(--muted); margin:0 0 1rem; font-size:0.94rem;">
+            Mencakup Input Pintar Bahasa Indonesia (Quick-Parse), Radar Safe-to-Spend siklus tanggal gajian, Amplop Budget 50/30/20, Pengawal Tagihan/PayLater, Target Dana Darurat, dan Sinkronisasi Database Cloud.
+          </p>
+          <div class="mockup-row" style="margin-bottom:0.65rem;">
+            <span>Akun Cloud Pro Terverifikasi</span>
+            <strong id="portalMemberEmail" class="mono">-</strong>
+          </div>
+          <div class="mockup-row" style="margin-bottom:1.2rem;">
+            <span>Kode Lisensi Unik Mayar</span>
+            <strong id="activeLicenseCode" class="mono" style="color:var(--accent);">-</strong>
+          </div>
+          <div class="hero-actions" style="margin-bottom:0;">
+            <a href="app-suite.html" class="btn btn-primary btn-lg">Buka &amp; Sinkronkan Aplikasi Cloud Pro</a>
+            <button type="button" class="btn btn-secondary btn-lg" data-dl-slug="starter-zip">Unduh Paket Bonus Offline (.ZIP)</button>
+            <button type="button" id="portalLogoutBtn" class="btn btn-secondary btn-sm">Keluar</button>
+          </div>
+          <p id="portalDownloadStatus" class="hint" style="margin:0.85rem 0 0;" aria-live="polite"></p>
+        </div>
+
+        <div class="split-cards" style="margin-bottom:1.75rem;">
+          <article class="panel-card">
+            <span class="badge-format">BONUS PENDAMPING 1 • EXCEL / SHEETS (.XLSX)</span>
+            <h3>Workbook Rekap Kekayaan Bersih (Net-Worth) &amp; Anggaran 12 Bulan</h3>
+            <p style="color:var(--muted); font-size:0.9rem; margin:0 0 1rem;">
+              Spreadsheet pendamping 6-Sheet berformula otomatis untuk evaluasi aset tahunan, kalkulator pelunasan utang Snowball, simulasi dana darurat, dan proyeksi tabungan 12 bulan.
+            </p>
+            <button type="button" class="btn btn-secondary btn-sm" data-dl-slug="workbook-xlsx">Unduh Workbook Tahunan (.XLSX)</button>
+          </article>
+
+          <article class="panel-card">
+            <span class="badge-format">BONUS PENDAMPING 2 • E-BOOK PLAYBOOK (.PDF)</span>
+            <h3>Playbook Anti-Boncos Gaji &amp; Arsitektur Keuangan Pribadi</h3>
+            <p style="color:var(--muted); font-size:0.9rem; margin:0 0 1rem;">
+              Panduan praktis mengatur gaji dengan metode 50/30/20, cara memutus jerat PayLater, rumus dana darurat ideal, dan lembar cetak audit pengeluaran bulanan.
+            </p>
+            <button type="button" class="btn btn-secondary btn-sm" data-dl-slug="playbook-pdf">Unduh E-Book Panduan (.PDF)</button>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div><strong>SakuRapi ID</strong> — Portal Pengiriman Lisensi Cloud Otomatis via Mayar.id.</div>
+      <a href="index.html" class="mono">Halaman Penawaran</a>
+    </div>
+  </footer>
+  <script src="js/portal-unlock.js"></script>
+</body>
+</html>
