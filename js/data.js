@@ -87,7 +87,7 @@ window.SAKURAPI_DATA = {
       aspect: "Skema Biaya Akses",
       manual: "Aplikasi budgeting premium menarik langganan Rp 59.000 - Rp 99.000/bulan.",
       sakurapi: "Hanya Rp 5.000 / bulan untuk akses Cloud Pro lengkap via Mayar.id.",
-      impact: "Bayar sekali seharga 2 gelas kopi, hemat ratusan ribu tiap tahun."
+      impact: "Cuma seharga segelas es teh per bulan, hemat ratusan ribu tiap tahun."
     }
   ],
   modules: [

@@ -20,16 +20,25 @@
     toastTimer = setTimeout(() => toast.classList.remove("visible"), 3400);
   };
 
+  const isTrustedMayarUrl = (raw) => {
+    try {
+      const u = new URL(raw);
+      return u.protocol === "https:" && /(^|\.)(myr\.id|mayar\.id)$/i.test(u.hostname);
+    } catch {
+      return false;
+    }
+  };
+
   const resolveMayarUrl = () => {
     const params = new URLSearchParams(window.location.search);
     const queryUrl = params.get("mayar");
-    if (queryUrl && /^https?:\/\//i.test(queryUrl)) {
+    if (queryUrl && isTrustedMayarUrl(queryUrl)) {
       try { localStorage.setItem(MAYAR_KEY, queryUrl); } catch { /* ignore */ }
       return queryUrl;
     }
     try {
       const saved = localStorage.getItem(MAYAR_KEY);
-      if (saved && /^https?:\/\//i.test(saved)) return saved;
+      if (saved && isTrustedMayarUrl(saved)) return saved;
     } catch { /* ignore */ }
     return window.SAKURAPI_DATA.product.defaultMayarUrl;
   };
@@ -348,7 +357,7 @@
         const finalUrl = target.includes("?")
           ? `${target}&email=${encodeURIComponent(email)}`
           : `${target}?email=${encodeURIComponent(email)}`;
-        showToast(`Mengarahkan ke checkout resmi Mayar.id (${currencyFmt.format(window.SAKURAPI_DATA.product.promoPrice)})...`);
+        showToast(`Mengarahkan ke checkout resmi Mayar.id (${currencyFmt.format(window.SAKURAPI_DATA.product.promoPrice)}/bln)...`);
         window.open(finalUrl, "_blank", "noopener");
         closeTopLayer(checkoutDialog);
       });
@@ -371,6 +380,11 @@
         e.preventDefault();
         if (!configForm.checkValidity()) return;
         const cleanUrl = configInput.value.trim();
+        if (!isTrustedMayarUrl(cleanUrl)) {
+          configInput.setAttribute("aria-invalid", "true");
+          configInput.focus();
+          return;
+        }
         try { localStorage.setItem(MAYAR_KEY, cleanUrl); } catch { /* ignore */ }
         syncMayarLinks(cleanUrl);
         closeTopLayer(configDialog);
