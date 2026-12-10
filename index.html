@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10B981">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#059669">
   <title>SakuRapi Cloud OS — Aplikasi Pengeluaran Bulanan, Anti-Boncos Gaji &amp; Cloud Sync</title>
   <meta name="description" content="Bukan sekadar template Excel. Aplikasi web & PWA pengatur pengeluaran bulanan, radar safe-to-spend siklus gajian, amplop 50/30/20, dan pengawal cicilan dengan Cloud Sync seumur hidup.">
   <link rel="manifest" href="manifest.webmanifest">
@@ -33,10 +34,10 @@
       </button>
 
       <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+        <a href="#cara-kerja">Cara Kerja</a>
         <a href="#masalah-solusi">Kenapa Gaji Bocor</a>
         <a href="#simulator">Audit Gaji</a>
         <a href="#modul-paket">Fitur Cloud App</a>
-        <a href="#ulasan">Ulasan</a>
         <a href="#harga">Lisensi Lifetime</a>
         <a href="app-suite.html?auth=login" class="nav-mobile-login">Masuk Akun</a>
       </nav>
@@ -104,11 +105,11 @@
         </div>
 
         <!-- Live Interactive 4-Tab Cloud App Preview Window -->
-        <div id="heroShowcase" class="app-window" aria-label="Pratinjau interaktif aplikasi SakuRapi Cloud OS">
+        <div id="heroShowcase" class="app-window zone-dark" aria-label="Pratinjau interaktif aplikasi SakuRapi Cloud OS">
           <div class="window-chrome">
             <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
             <span class="window-title">SakuRapi_Cloud_OS_v4.app</span>
-            <span class="mono" style="font-size:0.7rem; color:var(--sky);">CLOUD SYNC LIVE</span>
+            <button type="button" id="btnPauseHeroMotion" class="hero-motion-btn">Jeda</button>
           </div>
 
           <div id="heroTablist" class="tabs-bar" role="tablist" focusgroup="tablist nomemory" aria-label="Pratinjau fitur aplikasi">
@@ -121,7 +122,8 @@
           <div role="tabpanel" aria-labelledby="tab-quick" tabindex="0">
             <div class="tab-panel-inner">
               <div class="formula-bar">
-                <span>Ketik:</span> "Kopi Kenangan 24rb qris" -> Auto-Detect 3 Detik
+                <div><span>Ketik: </span><strong id="heroTypingText">"Kopi Kenangan 24rb qris"</strong><span class="typing-caret" aria-hidden="true"></span></div>
+                <span id="heroParsedChip" style="color:var(--sky); white-space:nowrap;">Makan &amp; Ngopi • -Rp 24.000</span>
               </div>
               <table class="sheet-mini">
                 <thead>
@@ -132,7 +134,7 @@
                   <tr><td>Auto-Save Dana Darurat</td><td>Tabungan</td><td class="num" style="color:var(--sky);">-> Rp 1.500.000</td></tr>
                   <tr><td>Bensin Pertamax &amp; Tol</td><td>Transport</td><td class="num">-Rp 135.000</td></tr>
                   <tr><td>Kopi Kenangan (QRIS)</td><td>Makan &amp; Ngopi</td><td class="num">-Rp 24.000</td></tr>
-                  <tr class="total-row"><td colspan="2">SAFE-TO-SPEND / JATAH HARI INI</td><td class="num" style="color:var(--accent);">Rp 142.000</td></tr>
+                  <tr class="total-row"><td colspan="2">SAFE-TO-SPEND / JATAH HARI INI</td><td id="heroSafeVal" class="num" style="color:var(--accent);">Rp 142.000</td></tr>
                 </tbody>
               </table>
               <div class="mockup-row">
@@ -196,6 +198,40 @@
       </div>
     </section>
 
+    <!-- 1B. Alur Jelas Cara Beli & Pakai dalam 3 Langkah -->
+    <section id="cara-kerja" class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Alur Transparan • Aktif 24/7</span>
+          <h2>Dari Pembayaran sampai Siap Dipakai di HP dalam 3 Langkah</h2>
+          <p>Tidak perlu menunggu admin membalas chat. Begitu pembayaran QRIS atau VA terkonfirmasi, akses Cloud Pro dan paket bonus langsung aktif otomatis.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card reveal-on-scroll">
+            <span class="step-num">01</span>
+            <h3>Checkout Rp 49.000 Sekali Bayar</h3>
+            <p>Masukkan alamat email aktif lalu bayar lewat QRIS, Virtual Account, GoPay, OVO, atau DANA di gerbang resmi Mayar.id tanpa biaya bulanan.</p>
+            <span class="step-note">Harga promo sekali bayar (hemat 67% vs langganan)</span>
+          </article>
+
+          <article class="step-card reveal-on-scroll">
+            <span class="step-num">02</span>
+            <h3>Akun Cloud Pro Aktif Otomatis</h3>
+            <p>Webhook Mayar langsung mencatat pelunasan ke server Supabase dan menerbitkan kode lisensi unik yang terikat otomatis ke email checkout Anda.</p>
+            <span class="step-note">Verifikasi otomatis &lt; 2 detik • Zero tunggu admin</span>
+          </article>
+
+          <article class="step-card reveal-on-scroll">
+            <span class="step-num">03</span>
+            <h3>Install di HP &amp; Catat 3 Detik</h3>
+            <p>Buka Portal Member, buat kata sandi akun Cloud memakai email yang sama, install ikon aplikasi di layar utama HP, dan semua mutasi sinkron lintas perangkat.</p>
+            <span class="step-note">Jalan di Android, iPhone &amp; Laptop + Bonus .XLSX/.PDF</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. Pain & Gain + Comparison Table -->
     <section id="masalah-solusi" class="section section-surface">
       <div class="container">
@@ -244,8 +280,8 @@
       </div>
     </section>
 
-    <!-- Interactive Salary & Monthly Leakage Simulator -->
-    <section id="simulator" class="section">
+    <!-- Interactive Salary & Monthly Leakage Simulator (Obsidian Contrast Zone) -->
+    <section id="simulator" class="section zone-dark">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Coba Audit Sekarang</span>
@@ -313,8 +349,8 @@
             <div class="sim-metric-list">
               <div class="sim-metric"><span>Total Pengeluaran Bulanan</span><strong id="outTotalSpend">Rp 7.200.000</strong></div>
               <div class="sim-metric"><span>Batas Aman Jajan Harian (Safe-to-Spend)</span><strong id="outSafeDaily" style="color:var(--accent);">Rp 190.000 / hari</strong></div>
-              <div class="sim-metric"><span>Rasio Cicilan &amp; PayLater (Batas OJK)</span><strong id="outDsrRatio">13.5% (Aman &lt;=30%)</strong></div>
-              <div class="sim-metric"><span>Sisa Gaji / Tabungan Bersih Bulanan</span><strong id="outMonthlyLeft">Rp 1.300.000 (15.3%)</strong></div>
+              <div class="sim-metric"><span>Rasio Cicilan &amp; PayLater (Batas OJK)</span><strong id="outDsrRatio">13,5% (Aman &lt;=30%)</strong></div>
+              <div class="sim-metric"><span>Sisa Gaji / Tabungan Bersih Bulanan</span><strong id="outMonthlyLeft">Rp 1.300.000 (15,3%)</strong></div>
             </div>
 
             <div class="sim-highlight">
@@ -377,8 +413,8 @@
       </div>
     </section>
 
-    <!-- 4. Penawaran Harga & Skema Pembayaran Mayar -->
-    <section id="harga" class="section section-surface">
+    <!-- 4. Penawaran Harga & Skema Pembayaran Mayar (Obsidian Contrast Zone) -->
+    <section id="harga" class="section zone-dark">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Lisensi Seumur Hidup • Hemat 67%</span>
@@ -518,5 +554,6 @@
   <script src="js/data.js"></script>
   <script src="js/calculator.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/motion.js"></script>
 </body>
 </html>

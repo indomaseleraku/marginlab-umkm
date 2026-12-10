@@ -152,19 +152,19 @@
       svg.innerHTML = `
         <defs>
           <linearGradient id="burnFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#10B981" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="#10B981" stop-opacity="0.02"/>
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
           </linearGradient>
         </defs>
-        <line x1="36" y1="158" x2="512" y2="158" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
-        <line x1="36" y1="158" x2="512" y2="${idealEndY}" stroke="#FBBF24" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <line x1="36" y1="158" x2="512" y2="158" stroke="var(--border-strong)" stroke-width="1"/>
+        <line x1="36" y1="158" x2="512" y2="${idealEndY}" stroke="var(--warning)" stroke-width="1.6" stroke-dasharray="6 4"/>
         <polygon points="${areaPts}" fill="url(#burnFill)"/>
-        <polyline points="${pts.join(" ")}" fill="none" stroke="#10B981" stroke-width="2.8" stroke-linecap="round"/>
-        <circle cx="${lx}" cy="${ly}" r="4.5" fill="#34D399" stroke="#080C14" stroke-width="2"/>
-        <text x="38" y="${Math.max(16, Number(idealEndY) - 6)}" fill="#FBBF24" font-size="10.5" font-family="JetBrains Mono, monospace"> Plafon Aman Siklus: ${st.fmtRp(cap)}</text>
-        <text x="36" y="176" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace">Hari ke-1 (${an.cycle.startIso.slice(5)})</text>
-        <text x="235" y="176" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace">Hari ke-${an.cycle.daysElapsed}</text>
-        <text x="415" y="176" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace">Gajian (${an.cycle.endIso.slice(5)})</text>
+        <polyline points="${pts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="${lx}" cy="${ly}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+        <text x="38" y="${Math.max(16, Number(idealEndY) - 6)}" fill="var(--warning)" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Plafon Aman Siklus: ${st.fmtRp(cap)}</text>
+        <text x="36" y="176" fill="var(--muted)" font-size="10" font-family="JetBrains Mono, monospace">Hari ke-1 (${an.cycle.startIso.slice(5)})</text>
+        <text x="235" y="176" fill="var(--muted)" font-size="10" font-family="JetBrains Mono, monospace">Hari ke-${an.cycle.daysElapsed}</text>
+        <text x="415" y="176" fill="var(--muted)" font-size="10" font-family="JetBrains Mono, monospace">Gajian (${an.cycle.endIso.slice(5)})</text>
       `;
     }
 
@@ -181,10 +181,10 @@
       const r = 44;
       const circ = 2 * Math.PI * r;
       const segs = [
-        { val: needsVal, color: "#60A5FA" },
-        { val: wantsVal, color: "#FBBF24" },
-        { val: debtSaveVal, color: "#10B981" },
-        { val: remVal, color: "#1E293B" }
+        { val: needsVal, color: "var(--info)" },
+        { val: wantsVal, color: "var(--warning)" },
+        { val: debtSaveVal, color: "var(--accent)" },
+        { val: remVal, color: "var(--surface-subtle)" }
       ];
       let offset = 0;
       const circles = segs.map((sg) => {
@@ -197,14 +197,14 @@
       const spentPct = Math.min(100, Math.round(((needsVal + wantsVal + an.groupSpent.debt) / inc) * 100));
       donut.innerHTML = `
         ${circles}
-        <text x="60" y="57" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="700" font-family="JetBrains Mono, monospace">${spentPct}%</text>
-        <text x="60" y="72" text-anchor="middle" fill="#94A3B8" font-size="8.5" font-family="Plus Jakarta Sans, sans-serif">Terpakai</text>
+        <text x="60" y="57" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="700" font-family="JetBrains Mono, monospace">${spentPct}%</text>
+        <text x="60" y="72" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-family="Plus Jakarta Sans, sans-serif">Terpakai</text>
       `;
 
       const rows = [
-        { label: "Kebutuhan Pokok (Target <=50%)", val: needsVal, pct: (needsVal / inc) * 100, dot: "#60A5FA" },
-        { label: "Gaya Hidup & Jajan (Target <=30%)", val: wantsVal, pct: (wantsVal / inc) * 100, dot: "#FBBF24" },
-        { label: "Tabungan & Cicilan (Target >=20%)", val: debtSaveVal, pct: (debtSaveVal / inc) * 100, dot: "#10B981" }
+        { label: "Kebutuhan Pokok (Target <=50%)", val: needsVal, pct: (needsVal / inc) * 100, dot: "var(--info)" },
+        { label: "Gaya Hidup & Jajan (Target <=30%)", val: wantsVal, pct: (wantsVal / inc) * 100, dot: "var(--warning)" },
+        { label: "Tabungan & Cicilan (Target >=20%)", val: debtSaveVal, pct: (debtSaveVal / inc) * 100, dot: "var(--accent)" }
       ];
       list.innerHTML = rows.map((rw) => `
         <div class="rule-item">
@@ -229,8 +229,8 @@
     if (walSel) {
       const prevW = walSel.value;
       const prevFW = fWal.value || "all";
-      walSel.innerHTML = ws.wallets.map((w) => `<option value="${w.id}">${w.name}</option>`).join("");
-      fWal.innerHTML = '<option value="all">Semua Dompet</option>' + ws.wallets.map((w) => `<option value="${w.id}">${w.name}</option>`).join("");
+      walSel.innerHTML = ws.wallets.map((w) => `<option value="${st.escHtml(w.id)}">${st.escHtml(w.name)}</option>`).join("");
+      fWal.innerHTML = '<option value="all">Semua Dompet</option>' + ws.wallets.map((w) => `<option value="${st.escHtml(w.id)}">${st.escHtml(w.name)}</option>`).join("");
       if (prevW) walSel.value = prevW;
       fWal.value = prevFW;
     }

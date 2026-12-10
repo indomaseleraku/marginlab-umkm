@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10B981">
+  <meta name="color-scheme" content="light dark">
+  <script>try{var t=localStorage.getItem("sakurapi_theme")||"light";document.documentElement.dataset.theme=t;document.querySelector('meta[name="color-scheme"]').content=t;}catch(e){}</script>
+  <meta name="theme-color" content="#059669">
   <title>SakuRapi Cloud OS v4.0 — Aplikasi Pengeluaran Bulanan, Anti-Boncos Gaji &amp; Cloud Sync</title>
   <meta name="description" content="Aplikasi web & PWA pencatat pengeluaran bulanan, radar safe-to-spend siklus gajian, amplop budget 50/30/20, pengawal cicilan/PayLater, dan sinkronisasi cloud lintas perangkat.">
   <link rel="manifest" href="manifest.webmanifest">
@@ -27,6 +29,15 @@
         <span>SakuRapi Cloud OS</span>
       </a>
       <div class="suite-toolbar">
+        <button type="button" id="btnToggleTheme" class="theme-toggle-btn" aria-label="Ganti tema terang atau gelap">
+          <span class="theme-icon-moon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span class="theme-icon-sun" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          </span>
+          <span id="themeToggleLabel">Mode Gelap</span>
+        </button>
         <button type="button" id="btnInstallPwa" class="btn btn-sky btn-sm" hidden>Install Aplikasi</button>
         <button type="button" id="btnOpenCloudAuth" class="btn btn-secondary btn-sm">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
@@ -34,7 +45,7 @@
         </button>
         <a id="navPortalLink" href="akses-produk.html" class="btn btn-secondary btn-sm" hidden>Portal Member</a>
         <button type="button" id="btnOpenLicense" class="btn btn-secondary btn-sm">Aktivasi Pro</button>
-        <a id="navBuyProBtn" href="https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-lifetime" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Upgrade Lifetime — Rp 49.000</a>
+        <a id="navBuyProBtn" href="https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-lifetime" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Upgrade Rp 49.000</a>
         <a href="index.html" class="btn btn-secondary btn-sm">Beranda</a>
       </div>
     </div>
@@ -47,19 +58,34 @@
           <div class="status-row">
             <span id="licenseStatusBadge" class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Mode Demo Trial</span>
             <span id="cloudSyncBadge" class="eyebrow sky"><span class="live-dot" aria-hidden="true"></span>Penyimpanan Lokal Browser</span>
-            <span id="cycleCountdownBadge" class="eyebrow" style="color:#E2E8F0; background:var(--surface-elevated); border-color:var(--border-strong);">Siklus Gajian</span>
+            <span id="cycleCountdownBadge" class="eyebrow badge-neutral">Siklus Gajian</span>
           </div>
           <h1>Command Center Pengeluaran &amp; Alokasi Gaji Bulanan</h1>
+          <p class="suite-subtitle">Catat transaksi dalam 3 detik, cek batas aman jajan hari ini, dan pantau semua amplop gaji dari satu layar.</p>
         </div>
-        <div class="suite-toolbar">
-          <button type="button" id="btnExportCsv" class="btn btn-secondary btn-sm">Ekspor Mutasi CSV</button>
-          <button type="button" id="btnExportJson" class="btn btn-secondary btn-sm">Backup JSON</button>
-          <button type="button" id="btnImportJson" class="btn btn-secondary btn-sm">Restore JSON</button>
-          <input type="file" id="importJsonFile" accept=".json" class="visually-hidden" aria-label="Pilih file backup JSON">
-          <button type="button" id="btnPrintReport" class="btn btn-secondary btn-sm">Cetak Rapor Bulanan</button>
-          <button type="button" id="btnResetDemo" class="btn btn-secondary btn-sm">Reset Contoh</button>
-        </div>
+        <details class="tools-menu">
+          <summary class="btn btn-secondary btn-sm">Alat &amp; Ekspor Data</summary>
+          <div class="tools-dropdown">
+            <button type="button" id="btnExportCsv" class="btn btn-secondary btn-sm">Ekspor Mutasi CSV</button>
+            <button type="button" id="btnExportJson" class="btn btn-secondary btn-sm">Backup Database (.JSON)</button>
+            <button type="button" id="btnImportJson" class="btn btn-secondary btn-sm">Restore Backup (.JSON)</button>
+            <input type="file" id="importJsonFile" accept=".json" class="visually-hidden" aria-label="Pilih file backup JSON">
+            <button type="button" id="btnPrintReport" class="btn btn-secondary btn-sm">Cetak Rapor Bulanan (PDF)</button>
+            <button type="button" id="btnResetDemo" class="btn btn-secondary btn-sm">Reset Data Contoh</button>
+          </div>
+        </details>
       </div>
+
+      <!-- PANDUAN SINGKAT 30 DETIK -->
+      <details class="guide-strip">
+        <summary>Baru pertama kali pakai SakuRapi? Lihat Cara Pakai Singkat (30 Detik)</summary>
+        <div class="guide-grid">
+          <div class="guide-step"><strong>1. Catat 3 Detik</strong>Ketik santai seperti chat (misal <em>"Kopi 24rb qris"</em>) atau klik salah satu contoh cepat di bawah.</div>
+          <div class="guide-step"><strong>2. Cek Safe-to-Spend</strong>Angka hijau di kiri atas adalah batas aman belanja harian Anda sampai tanggal gajian berikutnya.</div>
+          <div class="guide-step"><strong>3. Atur Tanggal Gajian</strong>Di tab 01 bagian bawah, sesuaikan gaji &amp; tanggal gajian Anda (tgl 1–28) agar hitungan akurat.</div>
+          <div class="guide-step"><strong>4. Sinkron HP &amp; Laptop</strong>Klik <em>Akun Cloud Sync</em> di kanan atas agar semua data tersimpan aman di server Supabase.</div>
+        </div>
+      </details>
 
       <!-- SMART QUICK-PARSE NATURAL LANGUAGE BAR -->
       <section class="quick-parse-box" aria-label="Input Transaksi Cepat">
@@ -68,34 +94,70 @@
           <button type="submit" class="btn btn-primary">+ Catat Instan</button>
         </form>
         <div class="quick-parse-meta">
-          <span>Parser Pintar Bahasa Indonesia otomatis mendeteksi nominal (rb/jt/k), kategori pengeluaran, dan dompet pembayaran.</span>
+          <div class="quick-chips" aria-label="Contoh input cepat klik langsung">
+            <span>Coba klik contoh:</span>
+            <button type="button" class="quick-chip" data-quick-sample="Kopi Kenangan 24rb qris">Kopi Kenangan 24rb qris</button>
+            <button type="button" class="quick-chip" data-quick-sample="Bensin Pertamax 55k bca">Bensin 55k bca</button>
+            <button type="button" class="quick-chip" data-quick-sample="Makan Siang 32rb">Makan Siang 32rb</button>
+            <button type="button" class="quick-chip" data-quick-sample="Bonus Proyek +1.5jt bca">Bonus +1.5jt bca</button>
+          </div>
           <span id="quickParsePreview" class="parse-preview-chip">Siap mendeteksi otomatis...</span>
         </div>
       </section>
 
-      <!-- 4-KPI RADAR STRIP -->
+      <!-- 4-KPI RADAR STRIP + TOGGLETIP KETERANGAN -->
       <section class="suite-kpi-strip" aria-label="Indikator Utama Bulanan">
         <div class="kpi-card accent">
-          <small>SAFE-TO-SPEND / BATAS JAJAN HARI INI</small>
+          <div class="kpi-head">
+            <small>SAFE-TO-SPEND / BATAS JAJAN HARI INI</small>
+            <button type="button" class="info-tip-btn" popovertarget="tipSafe" aria-label="Penjelasan Safe-to-Spend">?</button>
+          </div>
           <strong id="kpiSafeDaily">Rp 0</strong>
           <span id="kpiSafeSub" class="kpi-sub">Sisa hari ke gajian berikutnya</span>
         </div>
         <div class="kpi-card sky">
-          <small>TOTAL SALDO LIKUID (SEMUA DOMPET)</small>
+          <div class="kpi-head">
+            <small>TOTAL SALDO LIKUID (SEMUA DOMPET)</small>
+            <button type="button" class="info-tip-btn" popovertarget="tipBalance" aria-label="Penjelasan Total Saldo Likuid">?</button>
+          </div>
           <strong id="kpiTotalBalance">Rp 0</strong>
           <span id="kpiWalletCount" class="kpi-sub">4 dompet aktif</span>
         </div>
         <div class="kpi-card">
-          <small>PENGELUARAN SIKLUS INI</small>
+          <div class="kpi-head">
+            <small>PENGELUARAN SIKLUS INI</small>
+            <button type="button" class="info-tip-btn" popovertarget="tipExpense" aria-label="Penjelasan Pengeluaran Siklus">?</button>
+          </div>
           <strong id="kpiCycleExpense">Rp 0</strong>
           <span id="kpiSavingsRate" class="kpi-sub">Rasio tabungan: 0%</span>
         </div>
         <div class="kpi-card">
-          <small>TAGIHAN BELUM LUNAS &amp; RASIO CICILAN</small>
+          <div class="kpi-head">
+            <small>TAGIHAN BELUM LUNAS &amp; RASIO CICILAN</small>
+            <button type="button" class="info-tip-btn" popovertarget="tipDsr" aria-label="Penjelasan Rasio Cicilan OJK">?</button>
+          </div>
           <strong id="kpiUnpaidBills">Rp 0</strong>
           <span id="kpiDsrStatus" class="kpi-sub">DSR Cicilan: 0% (Aman)</span>
         </div>
       </section>
+
+      <!-- POPOVER TOGGLETIPS PENJELASAN METRIK -->
+      <div id="tipSafe" class="tip-popover" popover="auto">
+        <strong>Apa itu Safe-to-Spend Harian?</strong>
+        Jatah maksimal yang aman Anda belanjakan hari ini agar gaji tetap cukup sampai tanggal gajian berikutnya. Dihitung otomatis dari sisa kas bebas dikurangi cadangan darurat &amp; tagihan belum lunas, lalu dibagi sisa hari ke gajian.
+      </div>
+      <div id="tipBalance" class="tip-popover" popover="auto">
+        <strong>Total Saldo Likuid</strong>
+        Gabungan seluruh uang nyata Anda di rekening bank payroll, e-wallet/QRIS harian, tabungan dana darurat, dan dompet tunai yang langsung berubah setiap kali Anda mencatat mutasi.
+      </div>
+      <div id="tipExpense" class="tip-popover" popover="auto">
+        <strong>Pengeluaran Siklus Gajian</strong>
+        Total belanja sejak tanggal gajian terakhir (bukan tanggal 1 kalender) sehingga Anda tahu persis berapa persen gaji bulan ini yang sudah terpakai vs tersimpan.
+      </div>
+      <div id="tipDsr" class="tip-popover" popover="auto">
+        <strong>Rasio Cicilan &amp; PayLater (Standar OJK)</strong>
+        Perbandingan total tagihan cicilan/PayLater terhadap gaji bulanan Anda. Batas sehat finansial OJK adalah maksimal 30% dari penghasilan agar arus kas tidak tercekik utang.
+      </div>
 
       <!-- MULTI-WALLET STRIP -->
       <section id="walletsStrip" class="wallets-strip" aria-label="Daftar Saldo Dompet"></section>

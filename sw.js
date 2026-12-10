@@ -1,4 +1,4 @@
-const CACHE_NAME = "sakurapi-os-v4.1";
+const CACHE_NAME = "sakurapi-os-v4.2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
   "./js/data.js",
   "./js/calculator.js",
   "./js/app.js",
+  "./js/motion.js",
   "./js/suite-config.js",
   "./js/suite-state.js",
   "./js/suite-views.js",

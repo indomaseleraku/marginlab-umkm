@@ -55,7 +55,49 @@
     });
   };
 
+  const initThemeToggle = () => {
+    const btn = document.getElementById("btnToggleTheme");
+    const label = document.getElementById("themeToggleLabel");
+    const meta = document.querySelector('meta[name="color-scheme"]');
+
+    const applyTheme = (mode, persist = false) => {
+      const next = mode === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      if (meta) meta.setAttribute("content", next);
+      if (label) label.textContent = next === "dark" ? "Mode Terang" : "Mode Gelap";
+      if (persist) {
+        try { localStorage.setItem("sakurapi_theme", next); } catch { /* ignore */ }
+      }
+    };
+
+    const current = document.documentElement.dataset.theme || "light";
+    applyTheme(current, false);
+
+    btn?.addEventListener("click", () => {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      applyTheme(isDark ? "light" : "dark", true);
+    });
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "sakurapi_theme" && ev.newValue) applyTheme(ev.newValue, false);
+    });
+  };
+
+  const initQuickChips = () => {
+    const input = document.getElementById("quickParseInput");
+    if (!input) return;
+    document.querySelectorAll("[data-quick-sample]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        input.value = chip.getAttribute("data-quick-sample") || "";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      });
+    });
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
+    initThemeToggle();
+    initQuickChips();
     initPwaAndServiceWorker();
 
     document.querySelectorAll("[data-close-suite-dialog]").forEach((btn) => {
@@ -65,7 +107,7 @@
     const cloudDlg = document.getElementById("cloudAuthDialog");
     document.getElementById("btnOpenCloudAuth")?.addEventListener("click", () => {
       syncCloudModalState();
-      cloudDlg?.showModal();
+      if (cloudDlg && !cloudDlg.open) cloudDlg.showModal();
     });
 
     document.getElementById("tabAuthLogin")?.addEventListener("click", () => switchAuthTab("login"));
@@ -151,7 +193,7 @@
       switchAuthTab("register");
       const authEmail = document.getElementById("authEmail");
       if (prefillEmail && authEmail) authEmail.value = prefillEmail;
-      cloudDlg?.showModal();
+      if (cloudDlg && !cloudDlg.open) cloudDlg.showModal();
       st.showToast("Masuk atau buat akun Cloud dengan email Mayar Anda terlebih dahulu agar lisensi Pro terkunci aman.");
     };
 
@@ -277,7 +319,7 @@
     const openRequestedAuth = () => {
       switchAuthTab(authParam);
       syncCloudModalState();
-      cloudDlg?.showModal();
+      if (cloudDlg && !cloudDlg.open) cloudDlg.showModal();
       document.getElementById("authEmail")?.focus();
       params.delete("auth");
       const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`;
