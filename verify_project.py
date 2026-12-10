@@ -129,7 +129,7 @@ def main() -> None:
             "data": {
                 "id": test_tx_id,
                 "status": "SUCCESS",
-                "amount": 49000,
+                "amount": 5000,
                 "customerEmail": test_email,
                 "customerName": "E2E Buyer",
                 "productName": "SakuRapi Cloud OS v4.0",

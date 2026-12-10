@@ -119,7 +119,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const txId = String(
     data.id || data.transactionId || data.paymentId || `mayar_${Date.now()}`
   ).trim();
-  const amount = Math.round(Number(data.amount ?? data.totalAmount ?? 49000) || 49000);
+  const amount = Math.round(Number(data.amount ?? data.totalAmount ?? 5000) || 5000);
   const productName = String(
     data.productName || productObj.name || "SakuRapi Cloud OS v4.0"
   ).trim();

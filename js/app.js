@@ -1,5 +1,5 @@
 (() => {
-  const MAYAR_KEY = "sakurapi_mayar_url";
+  const MAYAR_KEY = "sakurapi_mayar_url_v2";
   const currencyFmt = new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",

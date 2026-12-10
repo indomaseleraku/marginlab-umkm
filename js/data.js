@@ -2,10 +2,10 @@ window.SAKURAPI_DATA = {
   product: {
     brand: "SakuRapi ID",
     name: "SakuRapi Cloud OS v4.0 — Aplikasi Pengeluaran Bulanan & Budgeting Gaji",
-    anchorPrice: 149000,
-    promoPrice: 49000,
-    savingPercent: 67,
-    defaultMayarUrl: "https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-lifetime",
+    anchorPrice: 19000,
+    promoPrice: 5000,
+    savingPercent: 74,
+    defaultMayarUrl: "https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-bulanan",
     bundleFilename: "SakuRapi-Bonus-Kit-v4.zip"
   },
   calculatorPresets: [
@@ -50,13 +50,13 @@ window.SAKURAPI_DATA = {
     "Gajian tanggal 25, tapi tanggal 10 bulan depan saldo sudah menipis tanpa tahu uangnya habis bocor ke mana.",
     "Ngopi Rp 25 ribu, ongkir makanan, checkout diskon malam, dan auto-debit langganan diam-diam menguras Rp 1,5 juta+ sebulan.",
     "Malas mencatat di file Excel karena ribet dibuka dari HP saat sedang bayar QRIS di kasir atau parkiran.",
-    "Aplikasi keuangan di Play Store / App Store memungut biaya langganan Rp 49.000 - Rp 99.000 terus-menerus setiap bulan."
+    "Aplikasi keuangan di Play Store / App Store memungut biaya langganan mahal Rp 65.000 - Rp 99.000 terus-menerus setiap bulan."
   ],
   gainPoints: [
     "Catat pengeluaran dalam 3 detik lewat Quick-Parse Bahasa Indonesia: cukup ketik \"Kopi 24rb qris\", otomatis masuk kategori & potong saldo.",
     "Radar Safe-to-Spend mengikuti tanggal gajian Anda (tgl 25/28/1), memberi tahu batas aman jajan harian agar gaji utuh sampai akhir siklus.",
     "Cloud Sync real-time lintas HP & laptop (installable PWA) + pengawal rasio cicilan/PayLater sesuai batas aman <= 30% OJK.",
-    "Sekali bayar Rp 49.000 untuk lisensi Pro seumur hidup — hemat lebih dari Rp 600.000 per tahun dibanding aplikasi berlangganan."
+    "Cukup Rp 5.000 per bulan untuk akses Cloud Pro penuh — hemat lebih dari 90% dibanding aplikasi budgeting luar negeri."
   ],
   comparisonRows: [
     {
@@ -86,7 +86,7 @@ window.SAKURAPI_DATA = {
     {
       aspect: "Skema Biaya Akses",
       manual: "Aplikasi budgeting premium menarik langganan Rp 59.000 - Rp 99.000/bulan.",
-      sakurapi: "Sekali bayar Rp 49.000 untuk akses Cloud Pro seumur hidup via Mayar.id.",
+      sakurapi: "Hanya Rp 5.000 / bulan untuk akses Cloud Pro lengkap via Mayar.id.",
       impact: "Bayar sekali seharga 2 gelas kopi, hemat ratusan ribu tiap tahun."
     }
   ],
@@ -196,7 +196,7 @@ window.SAKURAPI_DATA = {
       avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=85"
     },
     {
-      quote: "Tadinya langganan aplikasi budgeting Rp 65 ribu tiap bulan. Pindah ke SakuRapi cuma bayar Rp 49.000 sekali via QRIS Mayar, bisa sinkron HP-laptop dan pantau limit PayLater suami-istri.",
+      quote: "Tadinya langganan aplikasi budgeting Rp 65 ribu tiap bulan. Pindah ke SakuRapi cuma Rp 5.000 per bulan via QRIS Mayar, bisa sinkron HP-laptop dan pantau limit PayLater suami-istri.",
       author: "Clarissa & Dimas",
       business: "Pasangan Muda, Surabaya",
       impact: "Hemat Rp 700 Rb/thn",
@@ -217,8 +217,8 @@ window.SAKURAPI_DATA = {
       a: "SakuRapi adalah aplikasi web interaktif penuh (Progressive Web App) yang terhubung ke database Cloud. Anda bisa install ke layar HP, membuat akun login pribadi, mencatat pengeluaran dalam 3 detik dengan ketik singkat Bahasa Indonesia, melihat grafik burn-rate real-time, dan menyinkronkan data antara HP serta laptop. Anda juga tetap mendapat bonus workbook tahunan Excel & panduan PDF."
     },
     {
-      q: "Apakah benar Rp 49.000 hanya sekali bayar tanpa biaya bulanan?",
-      a: "Benar 100%. Pembayaran Rp 49.000 adalah lisensi Pro seumur hidup (one-time purchase) tanpa biaya berlangganan bulanan atau tahunan tersembunyi."
+      q: "Apakah benar biayanya hanya Rp 5.000 per bulan tanpa biaya tersembunyi?",
+      a: "Benar 100%. Paket SakuRapi Cloud Pro hanya Rp 5.000 per bulan untuk semua fitur Cloud Sync, Quick-Parse, Amplop 50/30/20, Pengawal PayLater, dan paket bonus offline — tanpa kontrak panjang dan bebas berhenti kapan saja."
     },
     {
       q: "Bagaimana cara mengakses aplikasi dan kode lisensi setelah bayar?",

@@ -58,7 +58,7 @@
     const licBadge = document.getElementById("licenseStatusBadge");
     if (licBadge) {
       licBadge.innerHTML = pro
-        ? '<span class="live-dot" aria-hidden="true"></span>Lisensi Pro Seumur Hidup Aktif'
+        ? '<span class="live-dot" aria-hidden="true"></span>Paket Pro Bulanan Aktif'
         : '<span class="live-dot" aria-hidden="true"></span>Mode Demo Trial (Maks. 12 Mutasi)';
     }
 
@@ -291,7 +291,7 @@
   const addNewTransaction = (txObj) => {
     const ws = st.getWorkspace();
     if (!st.isPro() && ws.transactions.length >= 12) {
-      st.openPaywall("Mode Demo dibatasi maksimal 12 transaksi. Upgrade ke Lisensi Pro Rp 49.000 (sekali bayar) untuk mutasi tanpa batas & Cloud Sync.");
+      st.openPaywall("Mode Demo dibatasi maksimal 12 transaksi. Upgrade ke Paket Pro Rp 5.000/bulan untuk mutasi tanpa batas & Cloud Sync.");
       return false;
     }
     ws.transactions.unshift({

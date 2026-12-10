@@ -16,7 +16,7 @@
       guestPanel.hidden = true;
       document.getElementById("cloudUserEmail").textContent = `${sess.account.fullName} (${sess.account.email})`;
       document.getElementById("cloudUserTier").textContent = sess.account.planTier === "pro"
-        ? `PRO SEUMUR HIDUP (${sess.account.licenseCode || "AKTIF"})`
+        ? `PRO BULANAN AKTIF (${sess.account.licenseCode || "AKTIF"})`
         : "AKUN CLOUD STANDAR";
     } else {
       loggedPanel.hidden = true;
@@ -257,7 +257,7 @@
         });
         st.setPro(code);
         document.getElementById("paywallDialog")?.close();
-        st.showToast("Lisensi Pro Seumur Hidup berhasil diverifikasi & diaktifkan!");
+        st.showToast("Paket Pro Bulanan berhasil diverifikasi & diaktifkan!");
       } catch (err) {
         st.showToast(err.message || "Kode lisensi tidak dikenali. Periksa kode unik dari pembayaran Mayar.");
       }
