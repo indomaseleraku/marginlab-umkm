@@ -339,6 +339,18 @@ dialog[open]:where(:not([data-closing]))::backdrop {
 .footer-actions { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; }
 .footer-actions button { background: none; border: none; padding: 0; color: var(--accent); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
 
+@media (max-width: 1120px) {
+  .nav-toggle { display: inline-flex; }
+  .nav-links {
+    display: none; position: absolute; top: 68px; left: 0; right: 0;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 1rem 1.25rem; flex-direction: column; align-items: flex-start;
+  }
+  .nav-links.open { display: flex; }
+  .nav-mobile-login { display: inline-flex; }
+  .nav-cta-desktop { display: none; }
+}
+
 @media (max-width: 960px) {
   .hero-grid, .split-cards, .sim-grid, .pricing-wrap { grid-template-columns: 1fr; }
   .module-card, .module-card.bento-wide { grid-column: span 3; }
@@ -350,14 +362,6 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   .container { width: min(1160px, 100% - 1.5rem); }
   .section { padding-block: 3rem; }
   .hero { padding-block: 2.4rem 3rem; }
-  .nav-toggle { display: inline-flex; }
-  .nav-links {
-    display: none; position: absolute; top: 68px; left: 0; right: 0;
-    background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 1rem 1.25rem; flex-direction: column; align-items: flex-start;
-  }
-  .nav-links.open { display: flex; }
-  .nav-cta-desktop { display: none; }
   .trust-strip, .form-grid, .proof-grid { grid-template-columns: 1fr; }
   .module-card, .module-card.bento-wide { grid-column: span 6; }
   .creator-box { grid-template-columns: 1fr; }

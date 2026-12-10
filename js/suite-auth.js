@@ -271,8 +271,25 @@
       st.showToast("Data contoh bulanan berhasil direset ke kondisi awal.");
     });
 
+    const params = new URLSearchParams(window.location.search);
+    const authParam = params.get("auth");
+    const wantsAuth = authParam === "login" || authParam === "register";
+    const openRequestedAuth = () => {
+      switchAuthTab(authParam);
+      syncCloudModalState();
+      cloudDlg?.showModal();
+      document.getElementById("authEmail")?.focus();
+      params.delete("auth");
+      const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`;
+      window.history.replaceState({}, "", nextUrl);
+    };
+
     if (st.getCloudSession()?.token) {
-      st.pullFromCloud(true);
+      Promise.resolve(st.pullFromCloud(true)).then(() => {
+        if (!st.getCloudSession()?.token && wantsAuth) openRequestedAuth();
+      });
+    } else if (wantsAuth) {
+      openRequestedAuth();
     }
   });
 })();
