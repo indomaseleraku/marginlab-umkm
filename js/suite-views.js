@@ -385,12 +385,17 @@
         return;
       }
       const ws = st.getWorkspace();
+      const csvCell = (val) => {
+        const raw = String(val ?? "");
+        const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
       const lines = [
         "Tanggal,Jenis,Keterangan,Kategori,Dompet,Nominal_Rp",
         ...ws.transactions.map((t) => {
           const cat = cfg.CATEGORIES.find((c) => c.id === t.categoryId)?.name || t.categoryId;
           const wal = ws.wallets.find((w) => w.id === t.walletId)?.name || t.walletId;
-          return `${t.date},${t.type},"${String(t.title).replace(/"/g, '""')}","${cat}","${wal}",${t.amount}`;
+          return `${csvCell(t.date)},${csvCell(t.type)},${csvCell(t.title)},${csvCell(cat)},${csvCell(wal)},${Math.round(Number(t.amount) || 0)}`;
         })
       ];
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });

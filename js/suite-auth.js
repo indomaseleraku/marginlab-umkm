@@ -176,11 +176,15 @@
 
     document.getElementById("btnForceSyncNow")?.addEventListener("click", () => st.pushToCloud(false));
     document.getElementById("btnPullCloudNow")?.addEventListener("click", () => st.pullFromCloud(false));
-    document.getElementById("btnCloudLogout")?.addEventListener("click", () => {
+    document.getElementById("btnCloudLogout")?.addEventListener("click", async () => {
+      const tok = st.getCloudSession()?.token;
+      if (tok) {
+        await cfg.callRpc("fin_logout_session", { p_token: tok }).catch(() => {});
+      }
       st.setCloudSession(null);
       syncCloudModalState();
       cloudDlg?.close();
-      st.showToast("Keluar dari sesi Cloud di perangkat ini.");
+      st.showToast("Keluar dari sesi Cloud (token dicabut di server).");
     });
 
     document.getElementById("btnOpenLicense")?.addEventListener("click", () => {
@@ -290,12 +294,66 @@
       const f = importFile.files?.[0];
       if (!f) return;
       try {
+        if (f.size > 524288) throw new Error("File terlalu besar");
         const parsed = JSON.parse(await f.text());
-        if (!Array.isArray(parsed.wallets) || !Array.isArray(parsed.transactions)) throw new Error("Invalid");
-        st.replaceWorkspace(parsed);
-        st.showToast("Data keuangan berhasil dipulihkan dari file JSON.");
+        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.wallets) || !Array.isArray(parsed.transactions)) {
+          throw new Error("Invalid");
+        }
+        const cur = st.getWorkspace();
+        const safeStr = (v, max = 120, fallback = "") => {
+          const s = String(v ?? "").trim().slice(0, max);
+          return s || fallback;
+        };
+        const sanitized = {
+          settings: {
+            monthlyIncome: st.clamp(parsed.settings?.monthlyIncome ?? cur.settings.monthlyIncome, 100000, 1e10),
+            paydayDay: Math.round(st.clamp(parsed.settings?.paydayDay ?? cur.settings.paydayDay, 1, 28)),
+            safetyBuffer: st.clamp(parsed.settings?.safetyBuffer ?? cur.settings.safetyBuffer, 0, 1e10)
+          },
+          wallets: parsed.wallets.slice(0, 50).map((w, i) => ({
+            id: safeStr(w?.id, 48, `w-${i + 1}`),
+            name: safeStr(w?.name, 64, "Dompet"),
+            type: ["Bank", "E-Wallet", "Tabungan", "Tunai"].includes(w?.type) ? w.type : "Bank",
+            initialBalance: Math.round(st.clamp(w?.initialBalance ?? 0, -1e11, 1e11)),
+            aliases: Array.isArray(w?.aliases) ? w.aliases.slice(0, 8).map((a) => safeStr(a, 24)).filter(Boolean) : []
+          })),
+          budgets: (Array.isArray(parsed.budgets) ? parsed.budgets : []).slice(0, 50).map((b) => ({
+            categoryId: safeStr(b?.categoryId, 32, "makan"),
+            limit: Math.round(st.clamp(b?.limit ?? 0, 0, 1e10))
+          })),
+          transactions: parsed.transactions.slice(0, 5000).map((t, i) => ({
+            id: safeStr(t?.id, 64, `tx-imp-${i + 1}`),
+            date: /^\d{4}-\d{2}-\d{2}$/.test(String(t?.date || "")) ? String(t.date) : new Date().toISOString().slice(0, 10),
+            type: ["expense", "income", "transfer"].includes(t?.type) ? t.type : "expense",
+            title: safeStr(t?.title, 140, "Transaksi"),
+            categoryId: safeStr(t?.categoryId, 32, "makan"),
+            walletId: safeStr(t?.walletId, 48, ""),
+            toWalletId: t?.toWalletId ? safeStr(t.toWalletId, 48) : undefined,
+            amount: Math.round(st.clamp(t?.amount ?? 0, 0, 1e11))
+          })),
+          bills: (Array.isArray(parsed.bills) ? parsed.bills : []).slice(0, 200).map((b, i) => ({
+            id: safeStr(b?.id, 48, `b-imp-${i + 1}`),
+            name: safeStr(b?.name, 100, "Tagihan"),
+            amount: Math.round(st.clamp(b?.amount ?? 0, 0, 1e10)),
+            dueDay: Math.round(st.clamp(b?.dueDay ?? 1, 1, 28)),
+            categoryId: safeStr(b?.categoryId, 32, "hunian"),
+            walletId: safeStr(b?.walletId, 48, ""),
+            isDebt: Boolean(b?.isDebt),
+            paidCycle: safeStr(b?.paidCycle, 16, "")
+          })),
+          goals: (Array.isArray(parsed.goals) ? parsed.goals : []).slice(0, 100).map((g, i) => ({
+            id: safeStr(g?.id, 48, `g-imp-${i + 1}`),
+            name: safeStr(g?.name, 100, "Target"),
+            targetAmount: Math.round(st.clamp(g?.targetAmount ?? 100000, 1, 1e11)),
+            currentAmount: Math.round(st.clamp(g?.currentAmount ?? 0, 0, 1e11)),
+            monthlyPlan: Math.round(st.clamp(g?.monthlyPlan ?? 0, 0, 1e10))
+          }))
+        };
+        if (sanitized.wallets.length === 0) throw new Error("Empty wallets");
+        st.replaceWorkspace(sanitized);
+        st.showToast("Data keuangan berhasil dipulihkan & disanitasi dari file JSON.");
       } catch {
-        st.showToast("Format file JSON tidak sesuai dengan SakuRapi.");
+        st.showToast("Format atau ukuran file JSON tidak sesuai dengan SakuRapi.");
       }
       importFile.value = "";
     });

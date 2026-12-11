@@ -102,7 +102,7 @@
         <div class="bill-row">
           <div>
             <strong>${st.escHtml(bill.name)}</strong>
-            <span class="hint">Jatuh tempo setiap Tgl ${bill.dueDay} • ${bill.isDebt ? "Cicilan / PayLater" : "Tagihan Rutin"}</span>
+            <span class="hint">Jatuh tempo setiap Tgl ${Math.round(st.clamp(bill.dueDay, 1, 28))} • ${bill.isDebt ? "Cicilan / PayLater" : "Tagihan Rutin"}</span>
           </div>
           <strong class="mono">${st.fmtRp(bill.amount)}</strong>
         </div>

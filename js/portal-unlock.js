@@ -20,8 +20,8 @@
         signal: controller.signal
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.message || data?.error_description || `Gangguan server (${res.status})`);
+      if (!res.ok || data?.ok === false) {
+        throw new Error(data?.error || data?.message || data?.error_description || `Gangguan server (${res.status})`);
       }
       return data;
     } finally {
@@ -194,9 +194,13 @@
       });
     });
 
-    document.getElementById("portalLogoutBtn")?.addEventListener("click", () => {
+    document.getElementById("portalLogoutBtn")?.addEventListener("click", async () => {
+      const tok = activeSession?.token || loadSession()?.token;
+      if (tok) {
+        await callRpc("fin_logout_session", { p_token: tok }).catch(() => {});
+      }
       saveSession(null);
-      showGate("Anda telah keluar dari sesi Portal Member di perangkat ini.");
+      showGate("Anda telah keluar dan sesi Cloud dicabut di server.");
     });
   });
 })();

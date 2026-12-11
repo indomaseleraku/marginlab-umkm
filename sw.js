@@ -1,4 +1,4 @@
-const CACHE_NAME = "sakurapi-os-v4.4";
+const CACHE_NAME = "sakurapi-os-v4.5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -37,12 +37,21 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET" || req.url.includes("supabase.co")) return;
+  if (req.method !== "GET") return;
+  let reqUrl;
+  try {
+    reqUrl = new URL(req.url);
+  } catch {
+    return;
+  }
+  if (reqUrl.origin !== self.location.origin) return;
   event.respondWith(
     fetch(req)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        if (res.ok && res.type === "basic") {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        }
         return res;
       })
       .catch(() => caches.match(req).then((cached) => cached || caches.match("./app-suite.html")))

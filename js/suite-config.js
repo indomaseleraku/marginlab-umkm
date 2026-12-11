@@ -143,8 +143,8 @@
         signal: controller.signal
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.message || data?.error_description || `Gangguan server (${res.status})`);
+      if (!res.ok || data?.ok === false) {
+        throw new Error(data?.error || data?.message || data?.error_description || `Gangguan server (${res.status})`);
       }
       return data;
     } finally {
