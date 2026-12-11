@@ -497,10 +497,10 @@ export function DashboardTourSection({
                 {/* Bottom Action Bar */}
                 <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-default)] pt-3.5">
                   <Link
-                    href="/app/"
+                    href="/masuk/?tab=klaim"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)] hover:text-[var(--accent-ink)]"
                   >
-                    <span>Coba aplikasi</span>
+                    <span>Sudah bayar? Klaim akses</span>
                     <ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" />
                   </Link>
                   <a

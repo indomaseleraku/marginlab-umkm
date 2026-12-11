@@ -29,7 +29,7 @@ import {
 } from "@/lib/supabase-rpc";
 import type { WorkspaceData } from "@/lib/rust-engine";
 
-type AuthTab = "masuk" | "daftar" | "klaim";
+type AuthTab = "masuk" | "klaim";
 
 function MasukSplitInner() {
   const router = useRouter();
@@ -49,7 +49,6 @@ function MasukSplitInner() {
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [fullName, setFullName] = useState("");
-  const [licenseCode, setLicenseCode] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpCooldown, setOtpCooldown] = useState(0);
   const [otpBusy, setOtpBusy] = useState(false);
@@ -71,7 +70,7 @@ function MasukSplitInner() {
     setOtpBusy(true);
     setStatusMsg("Mengirim kode OTP 6 digit ke email Anda...");
     try {
-      const res = await requestEmailOtp(cleanEmail, tab === "klaim" ? "claim" : "register");
+      const res = await requestEmailOtp(cleanEmail, "claim");
       setStatusMsg(res.message);
       setOtpCooldown(45);
     } catch (err) {
@@ -86,7 +85,8 @@ function MasukSplitInner() {
 
   useEffect(() => {
     const t = searchParams.get("tab");
-    if (t === "klaim" || t === "daftar" || t === "masuk") setTab(t);
+    if (t === "klaim" || t === "daftar") setTab("klaim");
+    else if (t === "masuk") setTab("masuk");
     const em = searchParams.get("email") || searchParams.get("customerEmail");
     if (em) setEmail(em.trim());
   }, [searchParams]);
@@ -113,6 +113,10 @@ function MasukSplitInner() {
           workspace?: Partial<WorkspaceData>;
         }>("fin_login_account", { p_email: cleanEmail, p_password: password });
 
+        if (res.account?.planTier !== "pro") {
+          setStatusMsg("Masa aktif SakuRapi Pro Anda belum aktif atau telah berakhir. Silakan langganan di Lynk.id lalu klaim akses.");
+          return;
+        }
         setCloudSession({ token: res.token, account: res.account });
         if (res.workspace && Array.isArray(res.workspace.wallets) && res.workspace.wallets.length > 0) {
           replaceWorkspace(
@@ -128,32 +132,6 @@ function MasukSplitInner() {
           );
         }
         showToast(`Selamat datang kembali, ${res.account.fullName}!`);
-        router.push("/app/");
-      } else if (tab === "daftar") {
-        const cleanOtp = otpCode.replace(/\D/g, "").slice(0, 6);
-        if (cleanOtp.length !== 6) {
-          setStatusMsg("Masukkan kode OTP 6 digit dari email Anda. Klik Kirim Kode OTP terlebih dahulu.");
-          return;
-        }
-        const res = await callSupabaseRpc<{
-          token: string;
-          account: CloudAccount;
-          autoUnlockedByMayar?: boolean;
-        }>("fin_register_account", {
-          p_email: cleanEmail,
-          p_password: password,
-          p_full_name: fullName.trim() || cleanEmail.split("@")[0],
-          p_license_code: licenseCode.trim().toUpperCase() || null,
-          p_initial_workspace: workspace,
-          p_otp_code: cleanOtp,
-        });
-
-        setCloudSession({ token: res.token, account: res.account });
-        showToast(
-          res.autoUnlockedByMayar
-            ? `Pembayaran terdeteksi otomatis! Akun Pro (${res.account.licenseCode}) aktif.`
-            : `Akun ${res.account.email} berhasil dibuat.`
-        );
         router.push("/app/");
       } else {
         const cleanOtp = otpCode.replace(/\D/g, "").slice(0, 6);
@@ -175,8 +153,8 @@ function MasukSplitInner() {
         if (res?.ok && res.token && res.account?.planTier === "pro") {
           setCloudSession({ token: res.token, account: res.account });
           await pullFromCloud(true);
-          setStatusMsg(`Akses Cloud Pro terverifikasi (${res.account.licenseCode || "AKTIF"}).`);
-          showToast("Pembayaran Lynk.id terkonfirmasi! Akun Cloud Pro aktif.");
+          setStatusMsg(`Akses SakuRapi Pro aktif (${res.account.licenseCode || "PRO"}).`);
+          showToast("Pembayaran Lynk.id terkonfirmasi! Akun Pro aktif.");
         } else {
           setStatusMsg("Belum ditemukan pembayaran lunas Lynk.id untuk email ini.");
         }
@@ -210,9 +188,8 @@ function MasukSplitInner() {
   };
 
   const tabs: Array<{ id: AuthTab; label: string }> = [
-    { id: "masuk", label: "Masuk Akun" },
-    { id: "daftar", label: "Daftar Baru" },
-    { id: "klaim", label: "Klaim Lynk.id" },
+    { id: "masuk", label: "Masuk Member" },
+    { id: "klaim", label: "Klaim Akses Lynk.id" },
   ];
 
   return (
@@ -296,10 +273,10 @@ function MasukSplitInner() {
           <div className="flex items-center gap-2">
             <ThemeToggle responsiveLabel />
             <Link
-              href="/app/"
+              href={isPro ? "/app/" : "/harga/"}
               className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:border-teal-500/50"
             >
-              Buka Aplikasi
+              {isPro ? "Buka Aplikasi" : "Lihat Harga"}
             </Link>
           </div>
         </div>
@@ -307,18 +284,12 @@ function MasukSplitInner() {
         <div className="mx-auto my-8 w-full max-w-md space-y-5">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight text-[var(--ink-primary)]">
-              {tab === "masuk"
-                ? "Masuk ke Akun Cloud"
-                : tab === "daftar"
-                  ? "Buat Akun Cloud Baru"
-                  : "Klaim Akses Pembayaran Lynk.id"}
+              {tab === "masuk" ? "Masuk ke Akun Pro" : "Klaim Akses Pembayaran Lynk.id"}
             </h2>
             <p className="mt-1 text-xs text-[var(--ink-secondary)]">
               {tab === "masuk"
-                ? "Muat ulang seluruh dompet, mutasi, dan amplop 50/30/20 dari Cloud."
-                : tab === "daftar"
-                  ? "Verifikasi OTP email 6 digit untuk membuat akun baru atau menautkan lisensi Lynk.id."
-                  : "Verifikasi otomatis transaksi lunas Rp 9.900/bulan + OTP email dan buka Workbook Bonus."}
+                ? "Muat seluruh dompet, mutasi, dan amplop 50/30/20 akun Pro kamu."
+                : "Verifikasi pembayaran Rp 9.900/bulan + OTP email untuk mengaktifkan akun Pro & Bonus Excel."}
             </p>
           </div>
 
@@ -350,7 +321,7 @@ function MasukSplitInner() {
           )}
 
           <div className="prism-surface rounded-[24px] p-5 sm:p-6 space-y-5">
-            <div className="grid grid-cols-3 gap-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] p-1">
               {tabs.map((item) => (
                 <button
                   key={item.id}
@@ -400,11 +371,11 @@ function MasukSplitInner() {
                 />
               </label>
 
-              {(tab === "daftar" || tab === "klaim") && (
+              {tab === "klaim" && (
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <label htmlFor="auth-otp" className="font-bold text-[var(--ink-secondary)]">
-                      Kode OTP Email (6 Digit{tab === "klaim" ? " — wajib klaim baru" : ""})
+                      Kode OTP Email (6 Digit — wajib klaim baru)
                     </label>
                     <button
                       type="button"
@@ -422,16 +393,15 @@ function MasukSplitInner() {
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     maxLength={6}
-                    required={tab === "daftar"}
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    placeholder={tab === "klaim" ? "Kosongkan jika akun sudah ada" : "6 digit dari email"}
+                    placeholder="6 digit dari email (kosongkan jika sudah terdaftar)"
                     className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)] px-3.5 py-2.5 font-mono text-sm tracking-widest text-[var(--ink-primary)] focus:border-teal-500 focus:outline-none"
                   />
                 </div>
               )}
 
-              {(tab === "daftar" || tab === "klaim") && (
+              {tab === "klaim" && (
                 <label className="block space-y-1">
                   <span className="font-bold text-[var(--ink-secondary)]">Nama Lengkap (opsional)</span>
                   <input
@@ -471,21 +441,6 @@ function MasukSplitInner() {
                 </div>
               </label>
 
-              {tab === "daftar" && (
-                <label className="block space-y-1">
-                  <span className="font-bold text-[var(--ink-secondary)]">Kode Lisensi Pro (opsional)</span>
-                  <input
-                    id="auth-license"
-                    name="licenseCode"
-                    type="text"
-                    value={licenseCode}
-                    onChange={(e) => setLicenseCode(e.target.value)}
-                    placeholder="SR-XXXX (kode lisensi dari Lynk.id)"
-                    className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)] px-3.5 py-2.5 font-mono text-sm text-[var(--ink-primary)] focus:border-teal-500 focus:outline-none"
-                  />
-                </label>
-              )}
-
               {statusMsg && (
                 <p role="status" className="rounded-xl bg-[var(--bg-subtle)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ink-primary)]">
                   {statusMsg}
@@ -503,9 +458,7 @@ function MasukSplitInner() {
                     ? "Memproses..."
                     : tab === "masuk"
                       ? "Masuk & Muat Data Cloud"
-                      : tab === "daftar"
-                        ? "Buat Akun Cloud"
-                        : "Verifikasi Pembayaran Lynk.id"}
+                      : "Verifikasi Pembayaran Lynk.id"}
                 </span>
               </button>
             </form>

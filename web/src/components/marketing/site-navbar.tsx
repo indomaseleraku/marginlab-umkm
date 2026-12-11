@@ -8,13 +8,14 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/format";
+import { useWorkspace } from "@/lib/workspace-store";
 
 const NAV_ITEMS = [
   { href: "/", label: "Beranda", desc: "Ringkasan & demo interaktif" },
   { href: "/fitur/", label: "Fitur", desc: "Coba catat cepat & modul lengkap" },
   { href: "/simulator/", label: "Simulator", desc: "Cek kesehatan gaji bulanan" },
   { href: "/harga/", label: "Harga", desc: "Paket Pro Rp 9.900/bln & FAQ" },
-  { href: "/masuk/", label: "Masuk", desc: "Login, daftar, atau klaim akses" },
+  { href: "/masuk/", label: "Masuk", desc: "Login member & klaim akses" },
 ] as const;
 
 function isRouteActive(pathname: string, href: string): boolean {
@@ -26,6 +27,7 @@ function isRouteActive(pathname: string, href: string): boolean {
 
 export function SiteNavbar() {
   const pathname = usePathname() || "/";
+  const { isPro } = useWorkspace();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
 
@@ -88,10 +90,10 @@ export function SiteNavbar() {
           <div className="flex items-center gap-2">
             <ThemeToggle responsiveLabel />
             <Link
-              href="/app/"
+              href={isPro ? "/app/" : "/harga/"}
               className="btn-prism hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-transform active:scale-95"
             >
-              <span>Buka Aplikasi</span>
+              <span>{isPro ? "Buka Aplikasi" : "Langganan Pro"}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
 
@@ -183,16 +185,22 @@ export function SiteNavbar() {
 
               <div className="pt-4 border-t border-[var(--border-default)] flex flex-col gap-2.5">
                 <Link
-                  href="/app/"
+                  href={isPro ? "/app/" : "/harga/"}
                   onClick={() => setDrawerOpen(false)}
                   className="btn-prism flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold"
                 >
-                  <span>Buka Aplikasi SakuRapi</span>
+                  <span>{isPro ? "Buka Aplikasi SakuRapi" : "Langganan Pro Rp 9.900/bln"}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <p className="text-center text-[11px] text-[var(--ink-muted)]">
-                  Langganan Pro · Rp 9.900/bulan
-                </p>
+                {!isPro && (
+                  <Link
+                    href="/masuk/"
+                    onClick={() => setDrawerOpen(false)}
+                    className="text-center text-xs font-bold text-[var(--accent-ink)] hover:underline"
+                  >
+                    Sudah berlangganan? Masuk / Klaim
+                  </Link>
+                )}
               </div>
             </motion.div>
           </motion.div>

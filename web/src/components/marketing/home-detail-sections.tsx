@@ -196,10 +196,10 @@ export function HomeDetailSections() {
               <ArrowRight className="h-4 w-4" />
             </a>
             <Link
-              href="/app/"
+              href="/simulator/"
               className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-3 text-xs font-bold text-[var(--ink-primary)] hover:border-teal-500/50 transition-colors"
             >
-              <span>Lihat Pratinjau Aplikasi</span>
+              <span>Coba Simulator Gaji</span>
             </Link>
             <Link
               href="/masuk/"

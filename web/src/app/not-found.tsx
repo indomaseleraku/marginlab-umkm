@@ -10,7 +10,7 @@ export default function NotFound() {
           Halaman Tidak Ditemukan
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
-          Tautan yang kamu buka tidak tersedia. Kembali ke Beranda atau langsung buka Aplikasi
+          Tautan yang kamu buka tidak tersedia. Kembali ke Beranda atau masuk ke akun member
           SakuRapi.
         </p>
         <div className="flex flex-wrap justify-center gap-2.5 pt-2">
@@ -22,11 +22,11 @@ export default function NotFound() {
             <span>Beranda</span>
           </Link>
           <Link
-            href="/app/"
+            href="/masuk/"
             className="btn-prism inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
           >
             <LayoutDashboard className="h-3.5 w-3.5" />
-            <span>Buka Aplikasi</span>
+            <span>Masuk Member</span>
           </Link>
         </div>
       </div>

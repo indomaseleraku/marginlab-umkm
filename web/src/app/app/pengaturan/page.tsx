@@ -1,12 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import {
   Cloud,
   Download,
   KeyRound,
-  Lock,
   LogOut,
   Plus,
   Printer,
@@ -314,11 +312,11 @@ export default function PengaturanPage() {
             </h2>
           </div>
           <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--accent-ink)]">
-            {isPro ? `PRO AKTIF (${cloudSession?.account.licenseCode || "PRO"})` : "BELUM LOGIN"}
+            PRO AKTIF ({cloudSession?.account.licenseCode || "PRO"})
           </span>
         </div>
 
-        {cloudSession ? (
+        {cloudSession && (
           <div className="space-y-3">
             <p className="text-xs text-[var(--ink-secondary)]">
               Masuk sebagai <strong className="text-[var(--ink-primary)]">{cloudSession.account.fullName}</strong> ({cloudSession.account.email}).
@@ -341,6 +339,14 @@ export default function PengaturanPage() {
               </button>
               <button
                 type="button"
+                disabled={busyLic}
+                onClick={handleCheckPayment}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--ink-primary)] cursor-pointer"
+              >
+                Cek Perpanjangan Lynk.id
+              </button>
+              <button
+                type="button"
                 onClick={async () => {
                   const tok = cloudSession?.token;
                   if (tok) {
@@ -356,59 +362,37 @@ export default function PengaturanPage() {
               </button>
             </div>
           </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-[var(--ink-secondary)]">
-              Belum login ke akun Cloud. Data sementara tersimpan aman di browser ini.
-            </p>
-            <Link href="/masuk/" className="btn-prism rounded-full px-4 py-2 text-xs font-bold">
-              Masuk / Daftar / Klaim Lynk.id
-            </Link>
-          </div>
         )}
 
-        {!isPro && (
-          <div className="pt-3 border-t border-[var(--border-default)] space-y-3">
-            <form onSubmit={handleActivateLicense} className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                value={licCode}
-                onChange={(e) => setLicCode(e.target.value)}
-                placeholder="Masukkan kode lisensi unik SR-XXXX dari Lynk.id"
-                className="flex-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
-              />
-              <button
-                type="submit"
-                disabled={busyLic}
-                className="btn-prism inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-50"
-              >
-                <KeyRound className="h-3.5 w-3.5" />
-                Aktivasi Kode
-              </button>
-            </form>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <a
-                href={resolveCheckoutUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-[var(--accent-ink)] hover:underline"
-              >
-                Langganan Pro Rp 9.900/bulan via Lynk.id -&gt;
-              </a>
-              <span className="text-[var(--ink-muted)]">·</span>
-              <button
-                type="button"
-                disabled={busyLic}
-                onClick={handleCheckPayment}
-                className="font-bold text-[var(--ink-primary)] hover:underline cursor-pointer"
-              >
-                Sudah bayar? Cek status Lynk.id
-              </button>
-            </div>
-          </div>
-        )}
+        <div className="pt-3 border-t border-[var(--border-default)] space-y-2.5">
+          <form onSubmit={handleActivateLicense} className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={licCode}
+              onChange={(e) => setLicCode(e.target.value)}
+              placeholder="Perpanjang / masukkan kode lisensi baru SR-XXXX dari Lynk.id"
+              className="flex-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
+            />
+            <button
+              type="submit"
+              disabled={busyLic}
+              className="btn-prism inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              Aktivasi Kode
+            </button>
+          </form>
+          <a
+            href={resolveCheckoutUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-xs font-bold text-[var(--accent-ink)] hover:underline"
+          >
+            Perpanjang langganan Rp 9.900/bulan via Lynk.id -&gt;
+          </a>
+        </div>
 
-        {/* Pro Tools Row (Server-enforced for Bonus Download, Tier-gated for Backup/Print) */}
+        {/* Pro Tools Row */}
         <div className="pt-3 border-t border-[var(--border-default)] flex flex-wrap gap-2">
           <button
             type="button"
@@ -416,7 +400,7 @@ export default function PengaturanPage() {
             onClick={handleDownloadBonus}
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] cursor-pointer"
           >
-            {isPro ? <Download className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Lock className="h-3.5 w-3.5 text-amber-500" />}
+            <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
             Unduh Bonus Workbook 12 Bln
           </button>
           <button
@@ -424,18 +408,12 @@ export default function PengaturanPage() {
             onClick={handleExportJson}
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] cursor-pointer"
           >
-            {isPro ? <Download className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Lock className="h-3.5 w-3.5 text-amber-500" />}
+            <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
             Backup JSON
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (!isPro) {
-                showToast("Restore JSON tersedia khusus akun Cloud Pro.");
-                return;
-              }
-              fileRef.current?.click();
-            }}
+            onClick={() => fileRef.current?.click()}
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5 text-[var(--accent)]" />
@@ -444,13 +422,7 @@ export default function PengaturanPage() {
           <input ref={fileRef} type="file" accept="application/json" onChange={handleImportJson} className="hidden" />
           <button
             type="button"
-            onClick={() => {
-              if (!isPro) {
-                showToast("Cetak Rapor Bulanan tersedia khusus akun Cloud Pro.");
-                return;
-              }
-              window.print();
-            }}
+            onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5 text-[var(--accent)]" />

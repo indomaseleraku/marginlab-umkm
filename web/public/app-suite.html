@@ -12,7 +12,7 @@
       var mode = params.get("mode");
       if (auth === "login" || auth === "register") {
         var nextAuth = new URLSearchParams();
-        nextAuth.set("tab", auth === "register" ? "daftar" : "masuk");
+        nextAuth.set("tab", auth === "register" ? "klaim" : "masuk");
         window.location.replace("/masuk/?" + nextAuth.toString());
         return;
       }

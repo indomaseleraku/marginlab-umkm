@@ -46,13 +46,14 @@ export function saveStoredSession(sess: CloudSession | null): void {
 }
 
 export function isSessionExpiredError(err: unknown): boolean {
-  if (err instanceof SupabaseRpcError && err.status === 401) return true;
+  if (err instanceof SupabaseRpcError && err.status >= 400 && err.status < 500) return true;
   const msg = String(err instanceof Error ? err.message : "").toLowerCase();
   return (
     msg.includes("sesi") ||
     msg.includes("kadaluarsa") ||
     msg.includes("berakhir") ||
     msg.includes("tidak valid") ||
+    msg.includes("invalid input syntax") ||
     msg.includes("unauthorized") ||
     msg.includes("401")
   );

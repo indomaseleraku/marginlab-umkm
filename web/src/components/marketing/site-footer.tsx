@@ -29,8 +29,8 @@ export function SiteFooter() {
           <Link href="/masuk/" className="hover:text-[var(--ink-primary)] transition-colors">
             Masuk / Klaim Akses
           </Link>
-          <Link href="/app/" className="text-[var(--accent-ink)] hover:underline">
-            Buka Aplikasi
+          <Link href="/harga/" className="text-[var(--accent-ink)] hover:underline">
+            Langganan Pro
           </Link>
         </div>
       </div>

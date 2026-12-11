@@ -287,8 +287,21 @@ def main() -> None:
             bad_otp_claim = call_rpc("fin_claim_mayar_access", {"p_email": test_email, "p_password": "AttackerPassword123!", "p_otp_code": "000000"})
             check(bad_otp_claim.get("ok") is False, "Pre-claim takeover with wrong OTP blocked")
 
-            # 4d. Valid OTP proves revoked SAKURAPI-PRO-2026 & cross-email SR-XXXX theft are truly rejected AFTER OTP check
-            bad_lic_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": bad_lic_email, "p_purpose": "register", "p_ip": ""}, service_key)["otpCode"]
+            # 4d. Paid-Only anti-spam: unpaid emails get shouldSend=False for BOTH 'claim' and 'register'
+            unpaid_reg_prep = call_service_rpc("fin_prepare_email_otp", {"p_email": demo_email, "p_purpose": "register", "p_ip": ""}, service_key)
+            check(unpaid_reg_prep.get("ok") is True and unpaid_reg_prep.get("shouldSend") is False, "Paid-Only fin_prepare_email_otp blocks unpaid OTP email spam on register")
+
+            # 4e. Paid-Only backend enforcement: revoked SAKURAPI-PRO-2026, cross-email SR-XXXX theft, and free/demo signup ALL rejected even after valid OTP
+            # Insert a valid OTP row directly via SQL only for negative post-OTP tests on non-buyers
+            neg_otp_code = "424242"
+            neg_otp_sql = (
+                f"INSERT INTO public.fin_email_otps (email, purpose, code_hash, expires_at) VALUES "
+                f"('{bad_lic_email}', 'register', extensions.crypt('{neg_otp_code}', extensions.gen_salt('bf', 8)), now() + interval '10 minutes'),"
+                f"('{thief_email}', 'register', extensions.crypt('{neg_otp_code}', extensions.gen_salt('bf', 8)), now() + interval '10 minutes'),"
+                f"('{demo_email}', 'register', extensions.crypt('{neg_otp_code}', extensions.gen_salt('bf', 8)), now() + interval '10 minutes');"
+            )
+            mgmt_req("/database/query", method="POST", body={"query": neg_otp_sql})
+
             expect_rpc_error(
                 "fin_register_account",
                 {
@@ -297,12 +310,11 @@ def main() -> None:
                     "p_full_name": "Bad Lic Post-OTP",
                     "p_license_code": "SAKURAPI-PRO-2026",
                     "p_initial_workspace": {},
-                    "p_otp_code": bad_lic_otp,
+                    "p_otp_code": neg_otp_code,
                 },
                 "Revoked master code SAKURAPI-PRO-2026 rejected AFTER valid OTP",
             )
 
-            thief_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": thief_email, "p_purpose": "register", "p_ip": ""}, service_key)["otpCode"]
             expect_rpc_error(
                 "fin_register_account",
                 {
@@ -310,34 +322,22 @@ def main() -> None:
                     "p_password": "TestPassword123!",
                     "p_full_name": "License Thief",
                     "p_license_code": minted_code,
-                    "p_otp_code": thief_otp,
+                    "p_otp_code": neg_otp_code,
                 },
                 "Cross-email SR-XXXX license sharing via fin_register_account AFTER valid OTP",
             )
 
-            # 4e. Free Demo account registration (with valid OTP) + multi-tenant/tier isolation
-            demo_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": demo_email, "p_purpose": "register", "p_ip": ""}, service_key)["otpCode"]
-            demo_reg = call_rpc("fin_register_account", {
-                "p_email": demo_email,
-                "p_password": "TestPassword123!",
-                "p_full_name": "Free Demo User",
-                "p_license_code": None,
-                "p_initial_workspace": {"wallets": [{"id": "smuggled", "name": "Smuggled", "initialBalance": 999}]},
-                "p_otp_code": demo_otp,
-            })
-            check(demo_reg.get("ok") is True and demo_reg["account"]["planTier"] == "demo", "Free demo account registration with valid OTP verified")
-            demo_token = demo_reg["token"]
-            demo_pull = call_rpc("fin_pull_workspace", {"p_token": demo_token})
-            check(demo_pull["workspace"]["wallets"] == [], "Free demo registration blocked initial_workspace cloud smuggling")
             expect_rpc_error(
-                "fin_push_workspace",
-                {"p_token": demo_token, "p_workspace": {"wallets": [{"id": "w1", "name": "BCA"}]}},
-                "Free demo account calling fin_push_workspace (Pro-only Cloud Sync)",
-            )
-            expect_rpc_error(
-                "fin_activate_license",
-                {"p_token": demo_token, "p_license_code": minted_code},
-                "Cross-email SR-XXXX license sharing via fin_activate_license",
+                "fin_register_account",
+                {
+                    "p_email": demo_email,
+                    "p_password": "TestPassword123!",
+                    "p_full_name": "Free Demo User",
+                    "p_license_code": None,
+                    "p_initial_workspace": {"wallets": [{"id": "smuggled", "name": "Smuggled", "initialBalance": 999}]},
+                    "p_otp_code": neg_otp_code,
+                },
+                "Free/demo account creation blocked by Paid-Only fin_register_account",
             )
 
             # 4f. Valid OTP unlocks first-time pre-claim, single-use replay rejected, returning owner works password-only
@@ -357,19 +357,34 @@ def main() -> None:
             returning = call_rpc("fin_claim_mayar_access", {"p_email": test_email, "p_password": "TestPassword123!"})
             check(returning.get("ok") is True and returning.get("createdNew") is False, "Returning owner password-only claim verified")
 
-            # 4g. 5x wrong OTP triggers lockout & exhausts OTP
-            brute_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": brute_email, "p_purpose": "register", "p_ip": ""}, service_key)["otpCode"]
+            # 4g. 5x wrong OTP triggers lockout & exhausts OTP on a paid buyer email
+            brute_tx_id = f"e2e_brute_tx_{pid}"
+            call_service_rpc(
+                "fin_record_mayar_payment",
+                {
+                    "p_tx_id": brute_tx_id,
+                    "p_email": brute_email,
+                    "p_name": "Brute Buyer",
+                    "p_mobile": "",
+                    "p_product_name": "SakuRapi Pro",
+                    "p_amount": 9900,
+                    "p_event": "payment.received",
+                    "p_raw_payload": {"e2e": True},
+                },
+                service_key,
+            )
+            brute_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": brute_email, "p_purpose": "claim", "p_ip": ""}, service_key)["otpCode"]
             wrong_code = "000001" if brute_otp != "000001" else "000002"
             for _ in range(5):
-                r_miss = call_rpc("fin_register_account", {"p_email": brute_email, "p_password": "TestPassword123!", "p_full_name": "Brute", "p_otp_code": wrong_code})
+                r_miss = call_rpc("fin_claim_mayar_access", {"p_email": brute_email, "p_password": "TestPassword123!", "p_full_name": "Brute", "p_otp_code": wrong_code})
                 check(r_miss.get("ok") is False, "Brute OTP attempt rejected")
             expect_rpc_error(
-                "fin_register_account",
+                "fin_claim_mayar_access",
                 {"p_email": brute_email, "p_password": "TestPassword123!", "p_full_name": "Brute", "p_otp_code": brute_otp},
                 "6th OTP attempt locked out after 5 wrong guesses",
             )
 
-            # 4h. Cloud Sync + Multi-Device Pull + Protected Deliverable ZIP + Logout Revocation
+            # 4h. Cloud Sync + Multi-Device Pull + Protected Deliverable ZIP + Expired-Pro Rejection + Logout Revocation
             push = call_rpc("fin_push_workspace", {
                 "p_token": token,
                 "p_workspace": {
@@ -396,14 +411,22 @@ def main() -> None:
 
             call_rpc("fin_logout_session", {"p_token": token})
             expect_rpc_error("fin_pull_workspace", {"p_token": token}, "Revoked session rejected after fin_logout_session")
+
+            # Verify expired Pro account is rejected on BOTH fin_login_account and fin_pull_workspace
+            mgmt_req("/database/query", method="POST", body={
+                "query": f"UPDATE public.fin_accounts SET pro_expires_at = now() - interval '1 day' WHERE lower(email) = '{test_email}';"
+                         f"UPDATE public.fin_payments SET created_at = now() - interval '40 days' WHERE mayar_tx_id = '{test_tx_id}';"
+            })
+            expect_rpc_error("fin_login_account", {"p_email": test_email, "p_password": "TestPassword123!"}, "Expired Pro account blocked on fin_login_account")
+            expect_rpc_error("fin_pull_workspace", {"p_token": login["token"]}, "Expired Pro session blocked on fin_pull_workspace")
         finally:
             all_emails = ",".join(f"'{e}'" for e in (test_email, demo_email, unpaid_email, brute_email, bad_lic_email, thief_email))
             cleanup_sql = (
                 f"DELETE FROM public.fin_sessions WHERE account_id IN (SELECT id FROM public.fin_accounts WHERE lower(email) IN ({all_emails}));"
                 f"DELETE FROM public.fin_workspaces WHERE account_id IN (SELECT id FROM public.fin_accounts WHERE lower(email) IN ({all_emails}));"
                 f"DELETE FROM public.fin_accounts WHERE lower(email) IN ({all_emails});"
-                f"DELETE FROM public.fin_payments WHERE mayar_tx_id = '{test_tx_id}';"
-                f"DELETE FROM public.fin_licenses WHERE mayar_tx_id = '{test_tx_id}';"
+                f"DELETE FROM public.fin_payments WHERE mayar_tx_id IN ('{test_tx_id}', 'e2e_brute_tx_{pid}');"
+                f"DELETE FROM public.fin_licenses WHERE mayar_tx_id IN ('{test_tx_id}', 'e2e_brute_tx_{pid}');"
                 f"DELETE FROM public.fin_email_otps WHERE lower(email) IN ({all_emails});"
                 f"DELETE FROM public.fin_rate_limits WHERE bucket_key LIKE '%{pid}%' OR bucket_key LIKE 'otp_ip:%';"
             )

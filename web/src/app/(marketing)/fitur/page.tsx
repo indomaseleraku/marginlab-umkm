@@ -218,10 +218,10 @@ export default function FiturPage() {
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
-            href="/app/"
+            href="/harga/"
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-xs font-bold text-[var(--ink-primary)]"
           >
-            <span>Buka Aplikasi</span>
+            <span>Langganan Pro Rp 9.900/bln</span>
           </Link>
         </div>
       </div>

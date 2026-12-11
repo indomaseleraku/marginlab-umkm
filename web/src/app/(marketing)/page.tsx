@@ -248,10 +248,10 @@ export default function HomePage() {
             </h2>
           </div>
           <Link
-            href="/app/"
+            href="/harga/"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-ink)] hover:underline"
           >
-            <span>Coba aplikasinya</span>
+            <span>Mulai berlangganan Pro</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>

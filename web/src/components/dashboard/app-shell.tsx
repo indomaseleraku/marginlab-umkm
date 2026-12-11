@@ -6,10 +6,12 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
+  ArrowRight,
   CalendarClock,
   Cloud,
-  CloudOff,
+  KeyRound,
   LayoutDashboard,
+  Lock,
   PieChart,
   Plus,
   ReceiptText,
@@ -22,7 +24,8 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { QuickAddSheet } from "./quick-add-sheet";
 import { useWorkspace } from "@/lib/workspace-store";
 import { formatIsoShortId } from "@/lib/local-date";
-import { cn } from "@/lib/format";
+import { cn, formatRp } from "@/lib/format";
+import { PRICING, resolveCheckoutUrl } from "@/lib/supabase-rpc";
 
 const APP_NAV = [
   { href: "/app/", label: "Ringkasan", short: "Ringkas", icon: LayoutDashboard },
@@ -41,9 +44,104 @@ function isAppRouteActive(pathname: string, href: string): boolean {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/app/";
-  const { analytics, isPro, syncStatus } = useWorkspace();
+  const { analytics, authState, isPro, syncStatus } = useWorkspace();
   const [quickOpen, setQuickOpen] = useState(false);
   const closeQuick = useCallback(() => setQuickOpen(false), []);
+
+  if (authState === "checking") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4">
+        <div className="prism-surface w-full max-w-sm rounded-[26px] p-7 text-center space-y-4">
+          <div className="flex justify-center">
+            <BrandMark />
+          </div>
+          <div className="mx-auto h-7 w-7 rounded-full border-2 border-teal-500 border-t-transparent animate-spin" />
+          <p className="text-xs font-semibold text-[var(--ink-secondary)]">
+            Memverifikasi status keanggotaan Pro...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isPro) {
+    return (
+      <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] text-[var(--ink-primary)] px-4 py-6 sm:px-6">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between">
+          <Link href="/">
+            <BrandMark />
+          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle responsiveLabel />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:border-teal-500/50"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Beranda</span>
+            </Link>
+          </div>
+        </div>
+
+        <main className="mx-auto my-10 w-full max-w-lg">
+          <div className="prism-glass-card rounded-[28px] p-6 sm:p-8 text-center space-y-5 shadow-xl">
+            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+              <Lock className="h-6 w-6" />
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-ink)]">
+                Akses Member Pro
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--ink-primary)]">
+                Masuk dengan akun Pro untuk membuka aplikasi.
+              </h1>
+              <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
+                Aplikasi SakuRapi tersedia khusus untuk pelanggan aktif{" "}
+                <strong className="text-[var(--ink-primary)]">
+                  {formatRp(PRICING.promoPrice)}/{PRICING.billingPeriod}
+                </strong>
+                . Masuk dengan akun Pro atau klaim akses pembayaran Lynk.id kamu.
+              </p>
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              <Link
+                href="/masuk/"
+                className="btn-prism flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-bold"
+              >
+                <KeyRound className="h-4 w-4" />
+                <span>Masuk Akun / Klaim Lynk.id</span>
+              </Link>
+              <a
+                href={resolveCheckoutUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-3 text-xs sm:text-sm font-bold text-[var(--ink-primary)] hover:border-teal-500/50 transition-colors"
+              >
+                <span>Langganan Pro {formatRp(PRICING.promoPrice)}/bln via Lynk.id</span>
+                <ArrowRight className="h-4 w-4 text-[var(--accent)]" />
+              </a>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2 border-t border-[var(--border-default)] text-xs font-semibold text-[var(--ink-secondary)]">
+              <Link href="/harga/" className="hover:text-[var(--ink-primary)]">
+                Lihat Rincian Paket
+              </Link>
+              <span>·</span>
+              <Link href="/simulator/" className="hover:text-[var(--ink-primary)]">
+                Coba Simulator Gaji
+              </Link>
+            </div>
+          </div>
+        </main>
+
+        <footer className="text-center text-[11px] text-[var(--ink-muted)]">
+          SakuRapi · Pembayaran resmi melalui Lynk.id
+        </footer>
+      </div>
+    );
+  }
 
   const cycleRange = analytics
     ? `${formatIsoShortId(analytics.cycle.startIso)} – ${formatIsoShortId(analytics.cycle.endIso)}`
@@ -52,11 +150,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const syncLabel =
     syncStatus === "syncing"
       ? "Menyinkronkan..."
-      : isPro && syncStatus === "error"
+      : syncStatus === "error"
         ? "Gagal Sinkron"
-        : isPro
-          ? "Cloud Pro Aktif"
-          : "Mode Lokal";
+        : "Cloud Pro Aktif";
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] lg:grid lg:grid-cols-[248px_1fr]">
@@ -114,18 +210,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)]">
               {syncStatus === "syncing" ? (
                 <RefreshCw className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
-              ) : isPro ? (
-                <Cloud className="h-3.5 w-3.5 text-emerald-500" />
               ) : (
-                <CloudOff className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+                <Cloud className="h-3.5 w-3.5 text-emerald-500" />
               )}
               <span>{syncLabel}</span>
             </span>
-            {!isPro && (
-              <Link href="/harga/" className="font-bold text-[var(--accent-ink)] hover:underline">
-                Pro
-              </Link>
-            )}
           </div>
 
           <div className="flex items-center justify-between gap-2">

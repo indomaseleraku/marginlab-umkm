@@ -32,6 +32,7 @@ import {
 } from "./workspace-storage";
 
 export type SyncStatus = "local" | "syncing" | "synced" | "error";
+export type AuthState = "checking" | "pro" | "locked";
 
 interface WorkspaceContextValue {
   engine: RustEngineApi | null;
@@ -39,6 +40,7 @@ interface WorkspaceContextValue {
   workspace: WorkspaceData;
   analytics: WorkspaceAnalytics | null;
   cloudSession: CloudSession | null;
+  authState: AuthState;
   isPro: boolean;
   syncStatus: SyncStatus;
   toastMessage: string | null;
@@ -70,6 +72,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [workspace, setWorkspace] = useState<WorkspaceData>(() => buildSeedWorkspace());
   const [hydrated, setHydrated] = useState(false);
   const [cloudSession, setCloudSessionState] = useState<CloudSession | null>(null);
+  const [authState, setAuthState] = useState<AuthState>("checking");
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("local");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -81,7 +84,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   latestWsRef.current = workspace;
   latestSessRef.current = cloudSession;
 
-  const isPro = Boolean(cloudSession?.token && cloudSession?.account?.planTier === "pro");
+  const isPro = Boolean(
+    authState === "pro" &&
+      cloudSession?.token &&
+      cloudSession?.account?.planTier === "pro"
+  );
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -90,10 +97,13 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setCloudSession = useCallback((sess: CloudSession | null) => {
-    setCloudSessionState(sess);
-    latestSessRef.current = sess;
-    saveStoredSession(sess);
-    setSyncStatus(sess?.account?.planTier === "pro" ? "synced" : "local");
+    const validPro = Boolean(sess?.token && sess?.account?.planTier === "pro");
+    const nextSess = validPro ? sess : null;
+    setCloudSessionState(nextSess);
+    latestSessRef.current = nextSess;
+    saveStoredSession(nextSess);
+    setAuthState(validPro ? "pro" : "locked");
+    setSyncStatus(validPro ? "synced" : "local");
   }, []);
 
   const pushToCloud = useCallback(
@@ -124,14 +134,18 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         if (!silent) showToast("Data berhasil disinkronkan ke Cloud.");
         return true;
       } catch (err) {
-        setSyncStatus("error");
+        if (isSessionExpiredError(err)) {
+          setCloudSession(null);
+        } else {
+          setSyncStatus("error");
+        }
         if (!silent) {
           showToast(`Gagal sinkron Cloud: ${err instanceof Error ? err.message : "Gangguan jaringan"}`);
         }
         return false;
       }
     },
-    [showToast]
+    [setCloudSession, showToast]
   );
 
   const pullFromCloud = useCallback(
@@ -160,17 +174,22 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           saveStoredWorkspace(merged);
         }
 
-        if (res?.account) {
+        if (res?.account?.planTier === "pro") {
           setCloudSession({ token: sess.token, account: res.account });
         } else {
-          setSyncStatus(sess.account.planTier === "pro" ? "synced" : "local");
+          setCloudSession(null);
+          return false;
         }
         if (!silent) showToast("Data terbaru berhasil dimuat dari Cloud.");
         return true;
       } catch (err) {
         if (isSessionExpiredError(err)) {
           setCloudSession(null);
+        } else if (typeof navigator !== "undefined" && !navigator.onLine && sess.account?.planTier === "pro") {
+          setAuthState("pro");
+          setSyncStatus("error");
         } else {
+          setAuthState("locked");
           setSyncStatus("error");
         }
         if (!silent) {
@@ -200,8 +219,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       .then((api) => setEngine(api))
       .catch((err) => setEngineError(err instanceof Error ? err.message : "Gagal memuat aplikasi"));
 
-    if (localSess?.token) {
+    if (localSess?.token && localSess?.account?.planTier === "pro") {
+      setAuthState("checking");
       pullFromCloud(true);
+    } else {
+      if (localSess) saveStoredSession(null);
+      setCloudSessionState(null);
+      latestSessRef.current = null;
+      setAuthState("locked");
     }
 
     return () => {
@@ -379,13 +404,13 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<WorkspaceContextValue>(
     () => ({
-      engine, engineError, workspace, analytics, cloudSession, isPro, syncStatus, toastMessage,
+      engine, engineError, workspace, analytics, cloudSession, authState, isPro, syncStatus, toastMessage,
       showToast, setCloudSession, pushToCloud, pullFromCloud, addTransaction, deleteTransaction,
       updateBudgetLimit, markBillPaid, addBill, deleteBill, addGoal, contributeGoal, deleteGoal,
       updateSettings, addWallet, deleteWallet, replaceWorkspace, resetToSeed,
     }),
     [
-      engine, engineError, workspace, analytics, cloudSession, isPro, syncStatus, toastMessage,
+      engine, engineError, workspace, analytics, cloudSession, authState, isPro, syncStatus, toastMessage,
       showToast, setCloudSession, pushToCloud, pullFromCloud, addTransaction, deleteTransaction,
       updateBudgetLimit, markBillPaid, addBill, deleteBill, addGoal, contributeGoal, deleteGoal,
       updateSettings, addWallet, deleteWallet, replaceWorkspace, resetToSeed,

@@ -18,7 +18,7 @@ export default function SimulatorPage() {
   const router = useRouter();
   const { theme } = useTheme();
   const reduced = useReducedMotion();
-  const { engine, updateSettings, showToast } = useWorkspace();
+  const { engine, isPro, updateSettings, showToast } = useWorkspace();
 
   const [income, setIncome] = useState(8_500_000);
   const [fixedNeeds, setFixedNeeds] = useState(3_400_000);
@@ -72,8 +72,13 @@ export default function SimulatorPage() {
       monthlyIncome: income,
       safetyBuffer: Math.max(250_000, Math.round(targetSavings * 0.35)),
     });
-    showToast("Parameter gaji dari Simulator diterapkan ke Aplikasi SakuRapi.");
-    router.push("/app/");
+    if (isPro) {
+      showToast("Parameter gaji dari Simulator diterapkan ke Aplikasi SakuRapi.");
+      router.push("/app/");
+    } else {
+      showToast("Parameter gaji disimpan. Aktifkan SakuRapi Pro untuk mulai menggunakannya.");
+      router.push("/harga/");
+    }
   };
 
   const sliders = [
@@ -139,7 +144,7 @@ export default function SimulatorPage() {
             onClick={handleApplyToApp}
             className="btn-prism flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold cursor-pointer"
           >
-            <span>Terapkan Gaji Ini ke Aplikasi Saya</span>
+            <span>{isPro ? "Terapkan Gaji Ini ke Aplikasi Saya" : "Aktifkan Pro & Terapkan Gaji Ini"}</span>
             <ArrowRight className="h-4 w-4" />
           </motion.button>
         </div>
