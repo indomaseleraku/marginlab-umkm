@@ -9,7 +9,7 @@ interface BrandMarkProps {
   className?: string;
 }
 
-export function BrandMark({ compact = false, showBadge = false, className }: BrandMarkProps) {
+export function BrandMark({ compact = false, className }: BrandMarkProps) {
   const gradId = useId();
 
   return (
@@ -41,11 +41,6 @@ export function BrandMark({ compact = false, showBadge = false, className }: Bra
       <span className="font-extrabold tracking-tight text-[var(--ink-primary)] text-base">
         SakuRapi
       </span>
-      {showBadge && (
-        <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-ink)]">
-          v5.0
-        </span>
-      )}
     </span>
   );
 }

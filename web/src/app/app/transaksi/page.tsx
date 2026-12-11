@@ -128,10 +128,10 @@ export default function TransaksiPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--ink-primary)]">
-            Transaksi & Quick-Parse
+            Transaksi
           </h1>
           <p className="text-xs text-[var(--ink-secondary)]">
-            Ketik transaksi satu baris (diproses Rust WASM) atau pakai form manual masuk/keluar/transfer.
+            Ketik cepat satu baris atau pakai form manual untuk pemasukan, pengeluaran, dan transfer.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -159,10 +159,7 @@ export default function TransaksiPage() {
         <div className="flex items-center justify-between text-xs">
           <span className="inline-flex items-center gap-1.5 font-bold text-[var(--accent-ink)]">
             <Sparkles className="h-3.5 w-3.5" />
-            Input Cepat Rust WASM
-          </span>
-          <span className="font-mono text-[11px] text-[var(--ink-secondary)]">
-            {engine ? `v${engine.meta.version} siap` : "memuat..."}
+            Catat Cepat
           </span>
         </div>
 

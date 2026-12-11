@@ -9,7 +9,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Cloud,
-  Cpu,
   Download,
   Eye,
   EyeOff,
@@ -105,7 +104,7 @@ function MasukSplitInner() {
     }
 
     setBusy(true);
-    setStatusMsg("Menghubungkan ke Supabase Cloud...");
+    setStatusMsg("Memverifikasi akun...");
     try {
       if (tab === "masuk") {
         const res = await callSupabaseRpc<{
@@ -195,7 +194,7 @@ function MasukSplitInner() {
   const handleDownloadBonus = async () => {
     if (!cloudSession?.token || !isPro) return;
     setBusy(true);
-    setStatusMsg("Mengambil file Workbook Bonus terenkripsi dari server...");
+    setStatusMsg("Menyiapkan file Workbook Bonus...");
     try {
       const res = await callSupabaseRpc<{ filename: string; mimeType: string; contentB64: string }>(
         "fin_get_deliverable",
@@ -237,34 +236,31 @@ function MasukSplitInner() {
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Kembali ke Beranda</span>
           </Link>
-          <span className="rounded-full bg-emerald-400/20 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-200 border border-emerald-300/30">
-            ZERO-TRUST PORTAL
-          </span>
         </div>
 
         <div className="relative z-10 my-10 space-y-6">
           <div className="space-y-3">
-            <p className="font-mono text-xs font-bold uppercase tracking-widest text-teal-300">
-              SakuRapi Cloud OS v5.0
+            <p className="text-xs font-bold uppercase tracking-widest text-teal-300">
+              SakuRapi Pro
             </p>
             <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight">
-              Satu akun aman untuk HP, laptop, dan klaim Pro Lynk.id.
+              Satu akun aman untuk HP, laptop, dan klaim akses Pro.
             </h1>
             <p className="text-sm leading-relaxed text-emerald-100/80">
-              Kelola mutasi bulanan lintas perangkat dengan isolasi Row Level Security Supabase dan
-              mesin hitung Rust WebAssembly lokal.
+              Simpan catatan pengeluaran, amplop 50/30/20, dan tagihan secara otomatis di semua
+              perangkatmu.
             </p>
           </div>
 
           {/* 3-Step Transparent Auth/Claim Journey */}
           <div className="space-y-3 rounded-3xl border border-white/15 bg-white/8 p-5 backdrop-blur-md">
             <div className="text-[11px] font-bold uppercase tracking-wider text-teal-200">
-              Alur Klaim Pembeli Lynk.id (Rp 9.900/bulan)
+              Cara Aktivasi Pembeli Lynk.id (Rp 9.900/bulan)
             </div>
             {[
               { n: "1", t: "Bayar di Lynk.id", d: "Gunakan email aktif kamu saat checkout QRIS / VA." },
-              { n: "2", t: "Webhook Mint Lisensi Unik", d: "Server otomatis membuat kode SR-XXXX untuk emailmu." },
-              { n: "3", t: "Klaim + OTP Email 6 Digit", d: "Verifikasi OTP email & buat sandi -> Cloud Pro + Bonus 12 Bulan langsung aktif." },
+              { n: "2", t: "Verifikasi Email OTP", d: "Klik Kirim Kode OTP untuk menerima 6 digit verifikasi ke emailmu." },
+              { n: "3", t: "Akun Pro Langsung Aktif", d: "Buat kata sandi lalu langsung akses sinkronisasi Cloud & bonus Excel." },
             ].map((s) => (
               <div key={s.n} className="flex items-start gap-3 text-xs">
                 <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-400/25 font-mono text-[11px] font-bold text-teal-200">
@@ -282,15 +278,11 @@ function MasukSplitInner() {
         <div className="relative z-10 flex flex-wrap gap-3 text-[11px] text-emerald-100/80">
           <span className="inline-flex items-center gap-1.5">
             <Lock className="h-3.5 w-3.5 text-teal-300" />
-            Supabase RLS Aktif
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Cpu className="h-3.5 w-3.5 text-teal-300" />
-            Rust WASM i64
+            Data Privat per Akun
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Cloud className="h-3.5 w-3.5 text-teal-300" />
-            Sinkron Real-Time
+            Sinkron HP &amp; Laptop
           </span>
         </div>
       </aside>
@@ -302,12 +294,12 @@ function MasukSplitInner() {
             <BrandMark compact showBadge />
           </Link>
           <div className="flex items-center gap-2">
-            <ThemeToggle />
+            <ThemeToggle responsiveLabel />
             <Link
               href="/app/"
               className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:border-teal-500/50"
             >
-              Pratinjau /app
+              Buka Aplikasi
             </Link>
           </div>
         </div>
@@ -535,7 +527,7 @@ function MasukSplitInner() {
         </div>
 
         <footer className="text-center text-[11px] text-[var(--ink-muted)]">
-          SakuRapi Cloud OS · Autentikasi terenkripsi Supabase Cloud · Tanpa panel admin pengintip
+          SakuRapi · Data terenkripsi &amp; privat per akun
         </footer>
       </main>
     </div>

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "motion/react";
-import { Cpu, Move3d, Sparkles } from "lucide-react";
+import { Move3d, Sparkles } from "lucide-react";
 import { useTheme } from "@/lib/theme";
 import { AnimatedRupiah } from "@/components/motion/animated-rupiah";
 import type { PillarRatios } from "./hero-prism-canvas";
@@ -182,11 +182,7 @@ export function HeroPrismStage({
         <div className="pointer-events-none absolute top-3.5 inset-x-4 z-10 flex items-center justify-between text-[11px]">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)]/85 px-2.5 py-1 font-semibold text-[var(--ink-secondary)] backdrop-blur-md">
             <Move3d className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span>{enableWebgl ? "Kartu & Pilar 50/30/20 3D · Seret untuk putar" : "Kartu Prism 3D & Alokasi 50/30/20"}</span>
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)]/90 px-2.5 py-1 font-mono text-[10px] font-bold text-[var(--accent-ink)]">
-            <Cpu className="h-3 w-3" />
-            LIVE WASM
+            <span>{enableWebgl ? "Seret kartu untuk putar" : "Alokasi 50/30/20"}</span>
           </span>
         </div>
 
@@ -209,11 +205,11 @@ export function HeroPrismStage({
               style={{ background: fallbackBg, transform: "rotateY(-6deg) rotateX(4deg)" }}
             >
               <div className="flex items-center justify-between text-[10px] font-mono text-emerald-200">
-                <span>SAKURAPI PRISM</span>
-                <span>RUST i64 CORE</span>
+                <span>SAKURAPI</span>
+                <span>PRO</span>
               </div>
               <div className="mt-4">
-                <div className="text-[11px] text-emerald-100/90">Safe-to-Spend Hari Ini</div>
+                <div className="text-[11px] text-emerald-100/90">Batas Aman Hari Ini</div>
                 <div className="mt-0.5 text-3xl font-extrabold">
                   <AnimatedRupiah value={safeDaily} />
                 </div>
@@ -269,7 +265,7 @@ export function HeroPrismStage({
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
           <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-          <span>Klik untuk gerakkan 3D:</span>
+          <span>Coba simulasi:</span>
         </span>
         <div className="flex flex-wrap gap-1.5">
           {SCENARIO_PILLS.map((sc) => (

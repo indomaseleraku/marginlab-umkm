@@ -13,29 +13,29 @@ const TEST_SENTENCES = [
   "kopi – 24,5rb gopay",
   "nabung dana darurat 1jt seabank",
   "+gaji bulanan 8.5jt bca",
-  "kopi -28rb (ditolak otomatis)",
+  "bayar listrik 350rb bca",
 ] as const;
 
 const PILLARS = [
   {
     icon: Cpu,
-    title: "Mesin Hitung Rust WebAssembly (i64)",
-    desc: "Seluruh parsing nominal Indonesia, kalender siklus gajian lintas tahun (WIB/WITA/WIT lokal), dan kalkulasi batas aman harian dijalankan deterministik di Rust WASM tanpa floating-point drift.",
+    title: "Hitung Otomatis & Akurat",
+    desc: "Nominal bahasa sehari-hari, siklus tanggal gajian fleksibel (WIB/WITA/WIT), dan batas aman jajan harian dihitung instan tanpa pembulatan meleset.",
   },
   {
     icon: PieChart,
     title: "Amplop 50/30/20 Otomatis",
-    desc: "Setiap mutasi otomatis dikelompokkan ke Kebutuhan, Keinginan, Cicilan, atau Tabungan. Peringatan muncul saat amplop menyentuh 80% sebelum terlanjur jebol.",
+    desc: "Setiap transaksi langsung dikelompokkan ke Kebutuhan, Keinginan, Cicilan, atau Tabungan. Peringatan muncul saat amplop menyentuh 80%.",
   },
   {
     icon: CalendarClock,
-    title: "Penjaga Tagihan & Rasio PayLater (DSR)",
-    desc: "Tagihan rutin dan cicilan belum lunas langsung memotong dana harian aman. Satu klik 'Tandai Lunas' otomatis mencatat transaksi ke dompet terkait.",
+    title: "Penjaga Tagihan & Cicilan PayLater",
+    desc: "Tagihan rutin dan cicilan belum lunas otomatis memotong batas jajan harian. Satu klik 'Tandai Lunas' langsung mencatat pembayaran ke dompet terkait.",
   },
   {
     icon: ShieldCheck,
-    title: "Sinkronisasi Cloud Zero-Trust",
-    desc: "Akun Cloud dijamin Row Level Security Supabase. Status Pro dan unduhan bonus diverifikasi penuh oleh server — nol kunci lisensi hardcoded di browser.",
+    title: "Sinkronisasi Cloud & Data Privat",
+    desc: "Data keuangan tersinkron aman di HP dan laptop, terisolasi khusus untuk akunmu sendiri dengan verifikasi OTP email.",
   },
 ] as const;
 
@@ -55,28 +55,26 @@ export default function FiturPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-12">
       <header className="max-w-2xl space-y-3">
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-ink)]">
-          Ekosistem Fitur SakuRapi v5.0
+          Fitur Lengkap
         </p>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--ink-primary)]">
-          Dibangun dengan mesin hitung Rust WASM agar pencatatan keuangan terasa instan.
+          Catat keuangan secepat chat, hitung batas jajan otomatis.
         </h1>
         <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
-          Uji langsung parser transaksi Bahasa Indonesia di bawah ini — termasuk format struk
-          copy-paste, koma desimal, dan penolakan nominal negatif.
+          Coba langsung pencatatan satu baris di bawah ini — nominal, kategori, dan dompet langsung
+          dikenali otomatis.
         </p>
       </header>
 
-      {/* Live Interactive Rust WASM Parser Sandbox */}
+      {/* Live Interactive Quick-Parse Sandbox */}
       <section className="prism-glass-card rounded-[26px] p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 text-sm font-extrabold text-[var(--ink-primary)]">
             <Terminal className="h-4 w-4 text-[var(--accent)]" />
-            <span>Sandbox Live Parser Rust WASM</span>
+            <span>Coba Catat Cepat</span>
           </div>
-          <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--accent-ink)]">
-            {engine
-              ? `${engine.meta.engine} v${engine.meta.version} · ${result ? result.ms.toFixed(2) : "0.05"} ms`
-              : "Memuat WASM..."}
+          <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-bold text-[var(--accent-ink)]">
+            Deteksi Otomatis
           </span>
         </div>
 
@@ -106,11 +104,11 @@ export default function FiturPage() {
         {result?.parsed ? (
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[
-              { k: "Nominal (i64)", v: formatRp(result.parsed.amount) },
+              { k: "Nominal", v: formatRp(result.parsed.amount) },
               { k: "Tipe", v: result.parsed.type === "income" ? "Pemasukan" : "Pengeluaran" },
               { k: "Kategori", v: result.parsed.categoryName },
               { k: "Dompet", v: result.parsed.walletName },
-              { k: "Judul Bersih", v: result.parsed.title },
+              { k: "Catatan", v: result.parsed.title },
             ].map((cell) => (
               <div
                 key={cell.k}
@@ -128,8 +126,8 @@ export default function FiturPage() {
         ) : (
           <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-300">
             {engine
-              ? "Input ditolak (tidak ada nominal positif yang valid, misal nominal 0 atau negatif)."
-              : "Memuat modul Rust WASM..."}
+              ? "Masukkan nominal yang valid, contoh: kopi 28rb qris."
+              : "Menyiapkan demo..."}
           </div>
         )}
       </section>
@@ -161,16 +159,16 @@ export default function FiturPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 prism-surface rounded-[24px] p-6 space-y-4">
           <h2 className="text-base font-extrabold text-[var(--ink-primary)]">
-            Panduan Format Input Cepat (Parser Rust WASM)
+            Format Catat Cepat yang Didukung
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             {[
               { fmt: "28rb / 24,5rb / 55k", out: "Rp 28.000 / Rp 24.500 / Rp 55.000" },
               { fmt: "1.5jt / 2,5juta", out: "Rp 1.500.000 / Rp 2.500.000" },
               { fmt: "Rp 85.000 / 650000", out: "Rp 85.000 / Rp 650.000" },
-              { fmt: "+gaji / +bonus / + 450rb", out: "Otomatis masuk tipe Pemasukan" },
-              { fmt: "qris, gopay, ovo, dana", out: "Auto-pilih dompet E-Wallet" },
-              { fmt: "bca, transfer, seabank, cash", out: "Auto-pilih Bank / Tabungan / Tunai" },
+              { fmt: "+gaji / +bonus / + 450rb", out: "Otomatis masuk sebagai Pemasukan" },
+              { fmt: "qris, gopay, ovo, dana", out: "Otomatis pilih dompet E-Wallet" },
+              { fmt: "bca, transfer, seabank, cash", out: "Otomatis pilih Bank / Tabungan / Tunai" },
             ].map((row) => (
               <div
                 key={row.fmt}
@@ -186,22 +184,19 @@ export default function FiturPage() {
         <div className="lg:col-span-5 prism-glass-card rounded-[24px] p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-2.5">
             <h2 className="text-base font-extrabold text-[var(--ink-primary)]">
-              Rumus Safe-to-Spend Harian
+              Cara Hitung Batas Aman Harian
             </h2>
             <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Mesin Rust mengambil nilai terkecil antara sisa saldo likuid nyata dan sisa anggaran
-              gaji bulan ini, lalu membaginya dengan sisa hari menuju tanggal gajian berikutnya:
+              SakuRapi menyisihkan dana cadangan dan tagihan belum lunas terlebih dahulu, lalu
+              membagi sisa dana aman dengan sisa hari menuju tanggal gajian berikutnya:
             </p>
-            <div className="rounded-xl bg-[var(--bg-surface)]/85 p-3.5 font-mono text-[11px] leading-relaxed text-[var(--ink-primary)] border border-teal-500/25">
-              pool_likuid = Saldo_Likuid - Buffer - Tagihan_Belum_Lunas
-              <br />
-              pool_gaji = max(Gaji - Buffer, Total_Limit) - Keluar - Tagihan
-              <br />
-              safe_daily = max(0, min(pool_likuid, pool_gaji)) ÷ Sisa_Hari
+            <div className="rounded-xl bg-[var(--bg-surface)]/85 p-3.5 text-xs leading-relaxed text-[var(--ink-primary)] border border-teal-500/25 space-y-1 font-medium">
+              <div>1. Sisa dana aman = Saldo tersedia − Cadangan − Tagihan belum lunas</div>
+              <div>2. Batas jajan harian = Sisa dana aman ÷ Sisa hari menuju gajian</div>
             </div>
           </div>
           <p className="text-[11px] font-semibold text-[var(--accent-ink)]">
-            Hasil selalu bilangan bulat Rupiah (i64) dan tidak pernah minus.
+            Diperbarui otomatis setiap kali kamu mencatat transaksi atau melunasi tagihan.
           </p>
         </div>
       </section>
@@ -211,7 +206,7 @@ export default function FiturPage() {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-ink)]">
             <Lock className="h-3.5 w-3.5" />
-            <span>Semua 8 modul & Workbook 12 Bulan dalam 1 paket Cloud Pro Rp 9.900/bulan</span>
+            <span>Semua fitur & bonus Workbook 12 Bulan · Rp 9.900/bulan</span>
           </div>
           <h3 className="text-xl font-extrabold text-[var(--ink-primary)]">
             Ingin tahu apakah gajimu sekarang rawan boncos?

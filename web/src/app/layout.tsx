@@ -21,9 +21,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SakuRapi Cloud OS — Pengatur Pengeluaran Bulanan & Safe-to-Spend",
+  title: "SakuRapi — Pengatur Pengeluaran Bulanan & Batas Jajan Harian",
   description:
-    "Tahu batas jajan aman hari ini sampai tanggal gajian. Bertenaga mesin hitung Rust WebAssembly, amplop 50/30/20, dan sinkronisasi Cloud Rp 9.900/bulan.",
+    "Tahu batas jajan aman hari ini sampai tanggal gajian. Catat pengeluaran secepat chat, atur amplop 50/30/20, dan sinkron otomatis di HP & laptop.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icon.svg",

@@ -12,28 +12,28 @@ import { formatRp } from "@/lib/format";
 const COMPARISON_ROWS = [
   {
     aspect: "Kecepatan Catat Transaksi",
-    oldWay: "Isi 5–6 kolom dropdown & pilih tanggal manual",
-    sakurapi: "Ketik 1 baris seperti chat ('kopi 28rb qris') — diproses Rust < 1 ms",
+    oldWay: "Isi 5–6 kolom pilihan dan atur tanggal satu per satu",
+    sakurapi: "Ketik 1 baris seperti chat ('kopi 28rb qris'), langsung tercatat otomatis",
   },
   {
     aspect: "Batas Aman Jajan Hari Ini",
-    oldWay: "Cuma lihat total saldo; tidak tahu mana uang tagihan & mana uang jajan",
-    sakurapi: "Otomatis memotong tagihan belum lunas & buffer -> angka Safe-to-Spend harian",
+    oldWay: "Cuma lihat total saldo; uang tagihan dan uang jajan tercampur",
+    sakurapi: "Otomatis menyisihkan tagihan belum lunas & cadangan menjadi batas harian",
   },
   {
     aspect: "Siklus Tanggal Gajian",
-    oldWay: "Terkunci tanggal 1–30 kalender sehingga laporan berantakan",
-    sakurapi: "Siklus gajian fleksibel tgl 1–28 lintas bulan & zona waktu lokal WIB/WITA/WIT",
+    oldWay: "Terkunci tanggal 1–30 sehingga laporan gaji bulanan sering meleset",
+    sakurapi: "Siklus gajian fleksibel tgl 1–28 mengikuti jadwal gajianmu sendiri",
   },
   {
     aspect: "Kontrol PayLater & Cicilan",
-    oldWay: "Baru sadar sesak saat jatuh tempo datang bersamaan",
-    sakurapi: "Radar Rasio Utang (DSR) + pengingat jatuh tempo + 1 klik 'Tandai Lunas'",
+    oldWay: "Baru terasa berat saat beberapa tagihan jatuh tempo bersamaan",
+    sakurapi: "Pantau rasio cicilan sehat, pengingat jatuh tempo, dan 1 klik Tandai Lunas",
   },
   {
-    aspect: "Biaya & Privasi Data",
-    oldWay: "Aplikasi asing Rp 75rb–150rb/bulan atau rawan iklan/pelacak",
-    sakurapi: "1 paket lengkap Rp 9.900/bulan + Supabase RLS Zero-Trust & Workbook 12 Bulan",
+    aspect: "Harga & Privasi Data",
+    oldWay: "Aplikasi asing Rp 75rb–150rb/bulan atau penuh iklan mengganggu",
+    sakurapi: "1 paket lengkap Rp 9.900/bulan, data privat per akun & bonus Workbook 12 Bulan",
   },
 ] as const;
 
@@ -41,20 +41,20 @@ const PERSONAS = [
   {
     role: "Anak Kos & First Jobber",
     income: "Gaji Rp 5.000.000 / bln",
-    challenge: "Sering habis duluan di minggu ke-3 karena pesan makan online & kopi harian yang tidak terasa.",
-    setup: "Buffer Rp 350rb · Amplop Makan Rp 1,2jt · Target Dana Darurat Rp 600rb/bln -> Safe-to-Spend ~Rp 82rb/hari.",
+    challenge: "Sering habis duluan di minggu ke-3 karena pesan makan online dan kopi harian yang tidak terasa.",
+    setup: "Cadangan Rp 350rb · Amplop Makan Rp 1,2jt · Dana Darurat Rp 600rb/bln -> Batas aman ~Rp 82rb/hari.",
   },
   {
     role: "Karyawan & Pengguna PayLater",
     income: "Gaji Rp 8.500.000 / bln",
-    challenge: "Tagihan kos, kirim orang tua, WiFi, dan cicilan gadget jatuh tempo di tanggal berbeda-beda.",
-    setup: "Tagihan Rp 1,18jt terkunci otomatis · Rasio DSR terpantau 7,6% (Aman) · Auto-Save Rp 1jt di awal gajian.",
+    challenge: "Tagihan kos, kirim orang tua, WiFi, dan cicilan jatuh tempo di tanggal berbeda-beda.",
+    setup: "Tagihan Rp 1,18jt terkunci otomatis · Rasio cicilan 7,6% (Aman) · Tabungan Rp 1jt di awal gajian.",
   },
   {
     role: "Freelancer & Penghasilan Proyek",
     income: "Rata-rata Rp 12.000.000 / bln",
-    challenge: "Uang proyek cair tidak menentu sehingga rawan tercampur antara dana operasional dan tabungan.",
-    setup: "Multi-dompet terpisah (Bank Payroll, QRIS Harian, SeaBank Darurat) + Backup JSON & Workbook 12 Bulan.",
+    challenge: "Uang proyek cair tidak menentu sehingga rawan tercampur antara kebutuhan harian dan tabungan.",
+    setup: "Dompet terpisah (Rekening Utama, QRIS Harian, Dana Darurat) + Backup data & Workbook 12 Bulan.",
   },
 ] as const;
 
@@ -81,7 +81,7 @@ export function HomeDetailSections() {
               <tr className="border-b border-[var(--border-default)] text-[var(--ink-secondary)]">
                 <th className="py-3 pr-4 font-bold">Aspek Harian</th>
                 <th className="py-3 px-4 font-bold">Cara Lama (Manual / App Biasa)</th>
-                <th className="py-3 pl-4 font-bold text-[var(--accent-ink)]">SakuRapi Cloud OS v5.0</th>
+                <th className="py-3 pl-4 font-bold text-[var(--accent-ink)]">SakuRapi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-default)]">
@@ -158,30 +158,29 @@ export function HomeDetailSections() {
         <FaqSection id="faq-beranda" />
       </div>
 
-      {/* 5. Zero-Trust Privacy + Final Conversion Banner */}
+      {/* 5. Privacy + Final Conversion Banner */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="prism-glass-card rounded-[28px] p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-8 space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-surface)] px-3 py-1 text-xs font-bold text-[var(--accent-ink)]">
               <ShieldCheck className="h-4 w-4" />
-              <span>Privasi Zero-Trust · Pembayaran Resmi Lynk.id</span>
+              <span>Data Privat · Pembayaran Resmi Lynk.id</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--ink-primary)]">
-              Satu langganan Cloud Pro {formatRp(PRICING.promoPrice)}/bulan untuk seluruh arus kasmu.
+              Satu langganan Pro {formatRp(PRICING.promoPrice)}/bulan untuk seluruh arus kasmu.
             </h2>
             <p className="text-sm text-[var(--ink-secondary)] max-w-2xl">
-              Aktifkan Cloud Pro lewat Lynk.id — webhook otomatis menerbitkan lisensi unik milikmu
-              dan langsung membuka seluruh 8 modul, sinkronisasi HP + laptop, backup JSON, serta
-              Workbook Excel 12 Bulan (6 Sheet).
+              Aktif otomatis setelah pembayaran di Lynk.id — langsung membuka seluruh fitur,
+              sinkronisasi HP + laptop, backup data, serta Workbook Excel 12 Bulan.
             </p>
             <div className="flex flex-wrap gap-3 text-xs text-[var(--ink-secondary)] pt-1">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)]">
                 <Lock className="h-3.5 w-3.5 text-[var(--accent)]" />
-                Supabase Row Level Security
+                Data Terenkripsi per Akun
               </span>
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)]">
                 <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-                Aktivasi Otomatis via Webhook
+                Aktif Otomatis Setelah Bayar
               </span>
             </div>
           </div>

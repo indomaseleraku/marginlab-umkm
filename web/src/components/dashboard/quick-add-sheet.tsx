@@ -89,7 +89,7 @@ export function QuickAddSheet({ open, onClose }: QuickAddSheetProps) {
                 </span>
                 <div>
                   <h2 className="text-sm font-extrabold text-[var(--ink-primary)]">
-                    Catat Cepat (Parser Rust WASM)
+                    Catat Cepat
                   </h2>
                   <p className="text-[11px] text-[var(--ink-secondary)]">
                     Ketik bebas seperti chat, nominal & dompet otomatis dikenali.
@@ -151,7 +151,7 @@ export function QuickAddSheet({ open, onClose }: QuickAddSheetProps) {
                   <span className="text-[var(--ink-muted)]">
                     {engine
                       ? "Hasil deteksi otomatis akan muncul di sini saat kamu mengetik nominal."
-                      : "Memuat mesin Rust WASM..."}
+                      : "Menyiapkan..."}
                   </span>
                 )}
               </div>

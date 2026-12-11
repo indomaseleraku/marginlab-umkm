@@ -45,7 +45,7 @@ interface DashboardTourSectionProps {
 export function DashboardTourSection({
   defaultFilter = "all",
   headingTitle = "Pantau seluruh keuangan dari satu dasbor.",
-  headingSub = "Scroll ke bawah untuk melihat tangkapan layar asli seluruh 8 modul dalam langganan SakuRapi Cloud Pro Rp 9.900/bulan — dari batas jajan harian, parser Rust, amplop 50/30/20, sampai sinkronisasi HP + laptop dan bonus Workbook 12 Bulan.",
+  headingSub = "Scroll ke bawah untuk melihat isi lengkap langganan SakuRapi Pro Rp 9.900/bulan — mulai dari batas jajan harian, catat cepat, amplop 50/30/20, hingga sinkronisasi HP + laptop dan bonus Workbook 12 Bulan.",
 }: DashboardTourSectionProps) {
   const [filter, setFilter] = useState<"all" | "harian" | "cloud">(defaultFilter);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -215,9 +215,9 @@ export function DashboardTourSection({
   };
 
   const filters: Array<{ id: "all" | "harian" | "cloud"; label: string }> = [
-    { id: "all", label: "Semua Modul Termasuk (8)" },
-    { id: "harian", label: "Harian & Anggaran (4)" },
-    { id: "cloud", label: "Cloud, Rapor & Bonus (4)" },
+    { id: "all", label: "Semua Fitur (8)" },
+    { id: "harian", label: "Harian (4)" },
+    { id: "cloud", label: "Cloud & Bonus (4)" },
   ];
 
   const runwayMinHeight = isDesktop
@@ -233,7 +233,7 @@ export function DashboardTourSection({
       <div className="mb-6 max-w-3xl space-y-2.5">
         <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-[var(--accent-soft)]/75 px-3 py-1 text-[11px] font-bold text-[var(--accent-ink)]">
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Tur Visual Aplikasi Asli · Semua Termasuk di Cloud Pro {formatRp(PRICING.promoPrice)}/bln</span>
+          <span>Isi Aplikasi · Paket Pro {formatRp(PRICING.promoPrice)}/bln</span>
         </div>
         <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--ink-primary)]">
           {headingTitle}
@@ -280,7 +280,7 @@ export function DashboardTourSection({
 
               <div className="hidden lg:inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)]/90 px-3 py-1 text-[11px] font-semibold text-[var(--ink-secondary)]">
                 <ArrowDown className="h-3 w-3 text-[var(--accent)] animate-bounce" />
-                <span>Scroll untuk ganti otomatis · klik untuk loncat</span>
+                <span>Scroll atau klik fitur</span>
                 <span className="font-mono font-bold text-[var(--accent-ink)] tabular-nums">
                   {String(activeIdx + 1).padStart(2, "0")}/{String(visibleItems.length).padStart(2, "0")}
                 </span>
@@ -413,12 +413,10 @@ export function DashboardTourSection({
                       <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
                     </div>
-                    <span className="truncate font-mono text-[10px] font-semibold text-[var(--ink-secondary)]">
-                      sakurapi.kimyekaardiansyah.my.id{activeItem.routePath}
+                    <span className="truncate text-[11px] font-semibold text-[var(--ink-secondary)]">
+                      SakuRapi · {activeItem.routePath}
                     </span>
-                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[9px] font-bold text-[var(--accent-ink)]">
-                      ASLI
-                    </span>
+                    <span className="w-8" aria-hidden="true" />
                   </div>
 
                   {/* Instant-Sync Screenshot Viewport (immune to rapid scroll desync) */}
@@ -502,7 +500,7 @@ export function DashboardTourSection({
                     href="/app/"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)] hover:text-[var(--accent-ink)]"
                   >
-                    <span>Pratinjau langsung di /app</span>
+                    <span>Coba aplikasi</span>
                     <ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" />
                   </Link>
                   <a
@@ -511,7 +509,7 @@ export function DashboardTourSection({
                     rel="noopener noreferrer"
                     className="btn-prism inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
                   >
-                    <span>Aktifkan Cloud Pro {formatRp(PRICING.promoPrice)}/bln</span>
+                    <span>Langganan Pro {formatRp(PRICING.promoPrice)}/bln</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </a>
                 </div>

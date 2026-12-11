@@ -29,25 +29,25 @@ const ROUTE_CARDS = [
   {
     href: "/fitur/",
     icon: Terminal,
-    eyebrow: "Ekosistem Fitur",
-    title: "Sandbox Parser Rust & Amplop 50/30/20",
-    desc: "Uji langsung parser kalimat Bahasa Indonesia berkecepatan sub-milidetik dan bedah cara kerja batas aman harian.",
-    cta: "Jelajahi Fitur",
+    eyebrow: "Fitur Lengkap",
+    title: "Catat Cepat 1 Baris & Amplop 50/30/20",
+    desc: "Coba langsung pencatatan gaya chat Bahasa Indonesia dan lihat bagaimana batas jajan harian dihitung otomatis.",
+    cta: "Lihat Fitur",
   },
   {
     href: "/simulator/",
     icon: Calculator,
-    eyebrow: "Audit Gaji Interaktif",
-    title: "Hitung Skor Anti-Boncos & Kebocoran Tahunan",
-    desc: "Geser gaji, biaya rutin, cicilan PayLater, dan jajan harian — lihat ring 3D & rekomendasi aksi seketika.",
+    eyebrow: "Simulator Gaji",
+    title: "Cek Skor Kesehatan Gaji & Kebocoran Tahunan",
+    desc: "Geser gaji, biaya rutin, cicilan PayLater, dan jajan harian — lihat estimasi kebocoran dan saran perbaikannya.",
     cta: "Buka Simulator",
   },
   {
     href: "/harga/",
     icon: ShieldCheck,
-    eyebrow: "Transparan & Zero-Trust",
-    title: "Satu Paket Cloud Pro Rp 9.900/bulan",
-    desc: "Bebas biaya tersembunyi. Sinkronisasi lintas HP/laptop, backup JSON, dan workbook 12 bulan lewat Lynk.id.",
+    eyebrow: "Satu Paket Lengkap",
+    title: "Langganan Pro Rp 9.900/bulan",
+    desc: "Tanpa biaya tersembunyi. Sinkron lintas HP dan laptop, backup data, serta bonus Workbook Excel 12 bulan.",
     cta: "Lihat Harga & FAQ",
   },
 ] as const;
@@ -115,7 +115,7 @@ export default function HomePage() {
     ? `Siklus ${formatIsoShortId(previewAnalytics.cycle.startIso)} – ${formatIsoShortId(previewAnalytics.cycle.endIso)}`
     : "Siklus gajian aktif";
 
-  const activeTitle = liveParsed ? liveParsed.title : engine ? "Ketik nominal transaksi" : "Memuat Rust WASM...";
+  const activeTitle = liveParsed ? liveParsed.title : engine ? "Ketik nominal transaksi" : "Menyiapkan...";
   const activeAmountText = liveParsed
     ? `${liveParsed.type === "income" ? "+" : "-"}${formatRp(liveParsed.amount)}`
     : "";
@@ -127,7 +127,7 @@ export default function HomePage() {
           <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-[var(--accent-soft)]/70 px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)]">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Mesin Hitung Rust WASM · Cloud Pro Rp 9.900/bulan</span>
+              <span>SakuRapi Pro · Rp 9.900/bulan</span>
             </div>
 
             <h1 className="text-3xl sm:text-[42px] font-extrabold tracking-tight leading-[1.08] text-[var(--ink-primary)]">
@@ -135,20 +135,16 @@ export default function HomePage() {
             </h1>
 
             <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--ink-secondary)] max-w-xl">
-              Catat pengeluaran secepat ngetik chat, pantau sisa jatah aman harian sampai tanggal
-              gajian berikutnya, dan jaga rasio PayLater tetap sehat dengan sinkronisasi Cloud
-              Zero-Trust.
+              Catat pengeluaran secepat ngetik chat, pantau sisa jatah aman harian sampai gajian
+              berikutnya, dan jaga cicilan tetap terkendali di HP maupun laptop.
             </p>
 
-            {/* Interactive live Rust parser synced directly with 3D Card & 3D 50/30/20 Pillars */}
+            {/* Interactive quick-parse preview synced with 3D Card & 50/30/20 Pillars */}
             <div className="prism-surface rounded-2xl p-3.5 space-y-2.5 max-w-xl">
               <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--ink-secondary)]">
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  Ketik transaksi — kartu & pilar 3D dihitung langsung di Rust:
-                </span>
-                <span className="font-mono text-[10px] text-[var(--accent-ink)]">
-                  {engine ? `v${engine.meta.version} aktif` : "loading..."}
+                  Coba ketik pengeluaranmu di sini:
                 </span>
               </div>
               <input
@@ -245,17 +241,17 @@ export default function HomePage() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-ink)]">
-              Alur 3 Langkah Nyata
+              Cara Kerja
             </p>
             <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--ink-primary)]">
-              Dirancang untuk dipakai 30 detik sehari, bukan bikin pusing.
+              Cukup 30 detik sehari, keuangan bulanan langsung rapi.
             </h2>
           </div>
           <Link
             href="/app/"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-ink)] hover:underline"
           >
-            <span>Langsung praktik di /app</span>
+            <span>Coba aplikasinya</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -264,18 +260,18 @@ export default function HomePage() {
           {[
             {
               step: "01",
-              title: "Atur Tanggal Gajian & Buffer",
-              body: "Tentukan tanggal gajian (misal tanggal 25) dan dana cadangan aman. Mesin Rust otomatis menghitung sisa hari menuju gajian berikutnya.",
+              title: "Atur Tanggal Gajian & Cadangan",
+              body: "Tentukan tanggal gajian (misal tanggal 25) dan dana cadangan. Sisa hari menuju gajian berikutnya langsung terhitung otomatis.",
             },
             {
               step: "02",
               title: "Ketik Pengeluaran Satu Baris",
-              body: "Cukup tulis 'nasi padang 24.5rb qris'. Kategori, dompet, dan nominal langsung terdeteksi tanpa memilih 5 dropdown.",
+              body: "Tulis 'nasi padang 24.5rb qris'. Kategori, dompet, dan nominal langsung terisi tanpa repot pilih banyak menu.",
             },
             {
               step: "03",
-              title: "Patuhi Angka Safe-to-Spend",
-              body: "Setiap tagihan rutin & PayLater otomatis dipotong di depan. Angka di kartu Prism adalah uang yang benar-benar aman dibelanjakan hari ini.",
+              title: "Ikuti Batas Aman Hari Ini",
+              body: "Tagihan rutin dan cicilan langsung disisihkan di depan. Angka yang tampil adalah uang yang benar-benar aman dibelanjakan hari ini.",
             },
           ].map((item, idx) => (
             <motion.div
@@ -304,7 +300,7 @@ export default function HomePage() {
         <div className="mb-6 flex items-center gap-2">
           <Layers className="h-4 w-4 text-[var(--accent)]" />
           <h2 className="text-lg font-extrabold text-[var(--ink-primary)]">
-            Pelajari Tiap Halaman Ekosistem SakuRapi
+            Jelajahi SakuRapi
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

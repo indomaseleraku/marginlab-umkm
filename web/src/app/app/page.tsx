@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Cpu, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { TiltPrismCard } from "@/components/motion/tilt-prism-card";
 import { AnimatedRupiah } from "@/components/motion/animated-rupiah";
 import { SpendingChart } from "@/components/dashboard/spending-chart";
@@ -39,7 +39,7 @@ export default function AppOverviewPage() {
   if (engineError) {
     return (
       <div className="prism-surface rounded-3xl p-6 text-sm text-rose-600 dark:text-rose-400">
-        Gagal memuat mesin hitung Rust WASM: {engineError}
+        Gagal memuat aplikasi. Silakan muat ulang halaman.
       </div>
     );
   }
@@ -125,11 +125,10 @@ export default function AppOverviewPage() {
           <TiltPrismCard className="h-full flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-ink)]">
-                Safe-to-Spend Hari Ini · Prism 3D
+                Batas Aman Hari Ini
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)]/80 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-ink)] border border-teal-500/25">
-                <Cpu className="h-3 w-3" />
-                Rust i64
+              <span className="inline-flex items-center rounded-full bg-[var(--bg-surface)]/80 px-2.5 py-0.5 text-[10px] font-bold text-[var(--accent-ink)] border border-teal-500/25">
+                {analytics.cycle.daysRemaining} hari lagi
               </span>
             </div>
 
@@ -138,20 +137,20 @@ export default function AppOverviewPage() {
                 <AnimatedRupiah value={analytics.safeDaily} />
               </div>
               <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-                Batas aman jajan per hari setelah menyisihkan tagihan belum lunas & dana buffer.
+                Batas aman jajan per hari setelah menyisihkan tagihan belum lunas &amp; dana cadangan.
               </p>
             </div>
 
             <div className="space-y-2.5 border-t border-[var(--border-default)] pt-3.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[var(--ink-secondary)]">
-                  Sisa Pool:{" "}
+                  Sisa Dana Aman:{" "}
                   <strong className="font-mono text-[var(--ink-primary)] tabular-nums">
                     {formatRp(analytics.spendablePool)}
                   </strong>
                 </span>
                 <span className="text-[var(--ink-secondary)]">
-                  Buffer:{" "}
+                  Cadangan:{" "}
                   <strong className="font-mono text-[var(--ink-primary)] tabular-nums">
                     {formatRp(workspace.settings.safetyBuffer)}
                   </strong>

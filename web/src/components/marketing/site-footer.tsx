@@ -8,8 +8,8 @@ export function SiteFooter() {
         <div className="space-y-2 max-w-sm">
           <BrandMark compact showBadge />
           <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-            Aplikasi pengatur pengeluaran bulanan, batas aman harian (Safe-to-Spend), amplop
-            50/30/20, dan sinkronisasi Cloud bertenaga mesin hitung Rust WebAssembly.
+            Aplikasi pengatur pengeluaran bulanan, batas aman jajan harian, amplop 50/30/20, dan
+            sinkronisasi Cloud untuk HP dan laptop.
           </p>
         </div>
 
@@ -27,7 +27,7 @@ export function SiteFooter() {
             Harga & FAQ
           </Link>
           <Link href="/masuk/" className="hover:text-[var(--ink-primary)] transition-colors">
-            Masuk / Klaim Lynk.id
+            Masuk / Klaim Akses
           </Link>
           <Link href="/app/" className="text-[var(--accent-ink)] hover:underline">
             Buka Aplikasi
@@ -35,7 +35,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-[var(--border-default)] py-4 text-center text-[11px] text-[var(--ink-muted)]">
-        SakuRapi Cloud OS · Pembayaran resmi diproses melalui Lynk.id · Privasi Zero-Trust
+        SakuRapi · Pembayaran diproses resmi melalui Lynk.id
       </div>
     </footer>
   );

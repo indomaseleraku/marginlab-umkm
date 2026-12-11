@@ -10,36 +10,36 @@ import { FaqSection } from "@/components/marketing/faq-section";
 
 const INCLUDED_MODULES = [
   {
-    module: "Ringkasan & Safe-to-Spend Harian (Rust i64)",
-    detail: "Batas jajan aman harian otomatis memotong tagihan belum lunas & dana buffer.",
+    module: "Ringkasan & Batas Aman Harian",
+    detail: "Menyisihkan tagihan belum lunas & dana cadangan secara otomatis setiap hari.",
   },
   {
-    module: "Parser Transaksi Cepat 1 Baris (< 0,3 ms)",
-    detail: "Ketik bebas seperti chat ('kopi 28rb qris') + filter mutasi, transfer dompet & CSV.",
+    module: "Catat Cepat 1 Baris & Ekspor CSV",
+    detail: "Ketik bebas seperti chat ('kopi 28rb qris'), plus filter mutasi & transfer dompet.",
   },
   {
-    module: "Amplop Budget 50/30/20 & Alarm Limit 80%",
+    module: "Amplop Budget 50/30/20 & Alarm 80%",
     detail: "Kelompokkan otomatis Kebutuhan, Keinginan & Tabungan dengan batas limit fleksibel.",
   },
   {
-    module: "Penjaga Tagihan, PayLater DSR & Target Tabungan",
+    module: "Penjaga Tagihan, PayLater & Target Tabungan",
     detail: "Pantau rasio cicilan sehat <= 20%, 1 klik Tandai Lunas, dan kawal dana darurat.",
   },
   {
-    module: "Sinkronisasi Cloud Lintas HP & Laptop (Supabase RLS)",
-    detail: "Catat dari HP di jalan, pantau grafik lengkap di laptop secara real-time & terisolasi.",
+    module: "Sinkronisasi Cloud HP & Laptop",
+    detail: "Catat dari HP di jalan, pantau grafik lengkap di laptop dengan data privat per akun.",
   },
   {
-    module: "Backup & Restore Database Pribadi (.JSON)",
-    detail: "Cadangkan 100% dompet, transaksi, amplop, dan tagihan kapan saja dalam 1 klik.",
+    module: "Backup & Pulihkan Data Pribadi",
+    detail: "Cadangkan seluruh dompet, transaksi, amplop, dan tagihan kapan saja dalam 1 klik.",
   },
   {
-    module: "Cetak Rapor Pengeluaran Bulanan (PDF/Print)",
-    detail: "Layout evaluasi bulanan bersih bebas tombol navigasi untuk arsip pribadi/keluarga.",
+    module: "Cetak Rapor Pengeluaran Bulanan (PDF)",
+    detail: "Tata letak evaluasi bulanan bersih untuk arsip pribadi maupun keluarga.",
   },
   {
-    module: "Bonus Workbook Excel Tahunan 12 Bulan (6 Sheet)",
-    detail: "Unduh langsung SakuRapi-Workbook-Tahunan-12Bulan.xlsx berumus aktif dari server.",
+    module: "Bonus Workbook Excel Tahunan 12 Bulan",
+    detail: "Unduh langsung template Excel 6 sheet berumus aktif setelah akun Pro aktif.",
   },
 ] as const;
 
@@ -53,20 +53,20 @@ export default function HargaPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-14">
       <header className="max-w-2xl space-y-3">
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-ink)]">
-          Satu Paket Lengkap · Tanpa Tier Ribet
+          Satu Paket Lengkap
         </p>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--ink-primary)]">
           Cuma {formatRp(PRICING.promoPrice)} per bulan — kurang dari segelas kopi susu — untuk
-          menghentikan kebocoran ratusan ribu.
+          menjaga arus kas tetap aman.
         </h1>
         <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
-          Tidak ada fitur yang dipotong-potong atau biaya tersembunyi. Satu langganan{" "}
-          <strong className="text-[var(--ink-primary)]">SakuRapi Cloud Pro</strong> langsung membuka
-          seluruh 8 modul aplikasi, sinkronisasi HP + laptop, dan bonus Workbook Excel 12 Bulan.
+          Tanpa biaya tersembunyi. Satu langganan{" "}
+          <strong className="text-[var(--ink-primary)]">SakuRapi Pro</strong> langsung membuka
+          seluruh fitur aplikasi, sinkronisasi HP + laptop, dan bonus Workbook Excel 12 Bulan.
         </p>
       </header>
 
-      {/* Single Flagship All-In-One Cloud Pro Pricing Card */}
+      {/* Single Flagship All-In-One Pro Pricing Card */}
       <section className="prism-glass-card rounded-[28px] p-6 sm:p-8 lg:p-10 relative overflow-hidden">
         <div
           aria-hidden="true"
@@ -79,7 +79,7 @@ export default function HargaPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-3 py-1 text-xs font-bold text-[var(--accent-ink)]">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                SakuRapi Cloud Pro · All-In-One
+                SakuRapi Pro
               </span>
               <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 font-mono text-[10px] font-bold text-white">
                 HEMAT {discountPct}%
@@ -102,9 +102,8 @@ export default function HargaPage() {
                 </span>
               </div>
               <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Pembayaran aman resmi via Lynk.id (QRIS, e-wallet, VA Bank). Aktivasi lisensi unik{" "}
-                <span className="font-mono font-bold text-[var(--ink-primary)]">SR-XXXX</span>{" "}
-                otomatis lewat webhook server &amp; OTP email 6 digit.
+                Pembayaran resmi via Lynk.id (QRIS, e-wallet, VA Bank). Aktivasi akun otomatis
+                dengan verifikasi OTP email 6 digit.
               </p>
             </div>
 
@@ -129,25 +128,20 @@ export default function HargaPage() {
             <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1 text-[11px] font-semibold text-[var(--ink-secondary)]">
               <span className="inline-flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5 text-[var(--accent)]" />
-                Zero-Trust Supabase RLS
+                Data Privat per Akun
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-                Aktif Instan via Webhook
+                Aktif Otomatis
               </span>
             </div>
           </div>
 
           {/* Right: Complete 8-Item Included Grid */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--accent-ink)]">
-                Semua 8 Modul & Bonus Langsung Termasuk
-              </h3>
-              <span className="rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--ink-secondary)]">
-                100% FULL ACCESS
-              </span>
-            </div>
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--accent-ink)]">
+              Yang Kamu Dapatkan
+            </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {INCLUDED_MODULES.map((item) => (
@@ -173,46 +167,14 @@ export default function HargaPage() {
         </div>
       </section>
 
-      {/* Scroll-Driven Visual Screenshot Tour of All 8 Cloud Pro Features */}
+      {/* Scroll-Driven Visual Screenshot Tour of All 8 Pro Features */}
       <div className="-mx-4 sm:-mx-6">
         <DashboardTourSection
           defaultFilter="all"
-          headingTitle="Lihat langsung seluruh isi langganan Cloud Pro Rp 9.900/bulan."
-          headingSub="Scroll halaman ke bawah untuk meninjau otomatis seluruh 8 modul dan bonus di dalam SakuRapi Cloud Pro — mulai dari Safe-to-Spend harian, parser Rust, sinkronisasi HP + laptop, backup JSON, hingga unduhan Workbook Excel 12 Bulan."
+          headingTitle="Lihat langsung seluruh isi langganan Pro Rp 9.900/bulan."
+          headingSub="Scroll ke bawah untuk melihat seluruh fitur dan bonus di dalam SakuRapi Pro — dari batas jajan harian, catat cepat, sinkronisasi HP + laptop, hingga Workbook Excel 12 Bulan."
         />
       </div>
-
-      {/* Included Specification Table (Single-Plan Breakdown) */}
-      <section className="prism-surface rounded-[24px] p-5 sm:p-6 overflow-x-auto">
-        <h2 className="text-base font-extrabold text-[var(--ink-primary)] mb-4">
-          Rincian Modul & Verifikasi Server Cloud Pro ({formatRp(PRICING.promoPrice)}/bln)
-        </h2>
-        <table className="w-full text-left text-xs sm:text-sm min-w-[560px]">
-          <thead>
-            <tr className="border-b border-[var(--border-default)] text-[var(--ink-secondary)]">
-              <th className="py-2.5 pr-4 font-bold">Modul / Deliverable</th>
-              <th className="py-2.5 px-4 font-bold">Manfaat Utama</th>
-              <th className="py-2.5 pl-4 text-center font-bold text-[var(--accent-ink)]">
-                Cloud Pro
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border-default)]">
-            {INCLUDED_MODULES.map((row) => (
-              <tr key={row.module}>
-                <td className="py-3 pr-4 font-bold text-[var(--ink-primary)]">{row.module}</td>
-                <td className="py-3 px-4 text-[var(--ink-secondary)]">{row.detail}</td>
-                <td className="py-3 pl-4 text-center">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-ink)]">
-                    <Check className="h-3.5 w-3.5" />
-                    Termasuk
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
 
       {/* Shared Comprehensive FAQ Accordion */}
       <FaqSection id="faq-harga" showCtaStrip />

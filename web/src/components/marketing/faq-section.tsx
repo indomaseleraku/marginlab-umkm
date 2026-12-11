@@ -10,27 +10,27 @@ import { formatRp } from "@/lib/format";
 export const SAKURAPI_FAQS = [
   {
     q: "Bagaimana cara aktivasi setelah membayar Rp 9.900/bulan di Lynk.id?",
-    a: "Setelah pembayaran Lynk.id berhasil, kamu diarahkan otomatis ke halaman Klaim Akses (/masuk/?tab=klaim). Masukkan email checkout Lynk.id, minta kode OTP 6 digit ke emailmu untuk verifikasi kepemilikan, lalu buat kata sandi — webhook Lynk.id dan server Supabase langsung mengaktifkan lisensi Cloud Pro unik (SR-XXXX) milikmu dalam hitungan detik.",
+    a: "Setelah pembayaran di Lynk.id selesai, kamu akan diarahkan otomatis ke halaman Klaim Akses. Masukkan email yang dipakai saat checkout, minta kode OTP 6 digit ke emailmu untuk verifikasi, lalu buat kata sandi — akun Pro langsung aktif dalam hitungan detik.",
   },
   {
-    q: "Apa saja yang langsung saya dapatkan dalam 1 paket Cloud Pro Rp 9.900/bulan?",
-    a: "Semua 8 modul dan bonus langsung aktif tanpa biaya tambahan: Ringkasan Safe-to-Spend harian, parser transaksi cepat Rust WASM, amplop 50/30/20 + alarm limit 80%, penjaga tagihan & rasio PayLater (DSR), sinkronisasi Cloud HP + laptop, backup/restore .JSON, cetak rapor bulanan (PDF/Print), dan bonus Workbook Excel Tahunan 12 Bulan (6 Sheet).",
+    q: "Apa saja yang saya dapatkan dalam paket Pro Rp 9.900/bulan?",
+    a: "Semua fitur dan bonus langsung aktif tanpa biaya tambahan: batas jajan aman harian, catat cepat 1 baris, amplop 50/30/20 + alarm limit 80%, penjaga tagihan & rasio cicilan, sinkronisasi HP + laptop, backup & pulihkan data, cetak rapor bulanan (PDF), serta bonus Workbook Excel Tahunan 12 Bulan.",
   },
   {
     q: "Apakah satu langganan bisa dipakai di HP sekaligus laptop?",
-    a: "Bisa. Cukup masuk dengan email dan kata sandi yang sama di HP maupun laptop; seluruh dompet, mutasi, amplop, dan tagihan tersinkron otomatis lewat Supabase Cloud. Aplikasinya juga mendukung PWA sehingga bisa dipasang langsung ke layar utama HP.",
+    a: "Bisa. Cukup masuk dengan email dan kata sandi yang sama di HP maupun laptop; seluruh dompet, mutasi, amplop, dan tagihan tersinkron otomatis. Aplikasinya juga bisa dipasang langsung ke layar utama HP seperti aplikasi native.",
   },
   {
     q: "Seberapa aman dan privat data keuangan saya?",
-    a: "Seluruh mesin hitung berjalan deterministik di browser melalui Rust WebAssembly, sedangkan data Cloud diisolasi per akun memakai Row Level Security (RLS) Supabase tanpa panel admin yang bisa mengintip catatan pribadimu.",
+    a: "Seluruh data keuangan diisolasi khusus untuk akunmu sendiri dengan enkripsi dan verifikasi OTP email. Tidak ada iklan, pelacak, maupun pihak lain yang bisa melihat catatan pribadimu.",
   },
   {
-    q: "Bagaimana cara mengunduh Bonus Workbook Excel 12 Bulan (6 Sheet)?",
-    a: "Begitu akun Cloud Pro aktif, tombol unduh di halaman Pengaturan (/app/pengaturan/) dan halaman Klaim (/masuk/?tab=klaim) otomatis terbuka. File SakuRapi-Bonus-Kit-v4.zip berisi Workbook 12 Bulan (6 Sheet rumus aktif) diunduh aman langsung dari server terverifikasi.",
+    q: "Bagaimana cara mengunduh Bonus Workbook Excel 12 Bulan?",
+    a: "Begitu akun Pro aktif, tombol unduh di halaman Pengaturan dan halaman Klaim otomatis terbuka. Kamu bisa langsung mengunduh file Workbook Excel 12 Bulan (6 sheet rumus aktif) kapan saja.",
   },
   {
-    q: "Bagaimana jika saya ingin mengekspor data atau berhenti berlangganan?",
-    a: "Data keuanganmu sepenuhnya milikmu. Kapan pun kamu bisa mengekspor seluruh riwayat mutasi ke CSV atau mencadangkan seluruh database workspace ke file .JSON. Langganan bulanan dikelola transparan lewat Lynk.id tanpa ikatan kontrak tahunan.",
+    q: "Bagaimana jika saya ingin ekspor data atau berhenti berlangganan?",
+    a: "Data keuanganmu sepenuhnya milikmu. Kapan pun kamu bisa mengekspor riwayat mutasi ke CSV atau mencadangkan seluruh data ke file backup. Langganan bulanan dikelola transparan lewat Lynk.id tanpa ikatan kontrak tahunan.",
   },
 ] as const;
 
@@ -114,7 +114,7 @@ export function FaqSection({ id = "faq", showCtaStrip = false }: FaqSectionProps
       {showCtaStrip && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-500/30 bg-[var(--accent-soft)]/45 px-5 py-4">
           <p className="text-xs sm:text-sm font-semibold text-[var(--ink-primary)]">
-            Siap rapikan arus kas bulanan dengan Cloud Pro {formatRp(PRICING.promoPrice)}/bulan?
+            Siap rapikan arus kas bulanan dengan SakuRapi Pro {formatRp(PRICING.promoPrice)}/bulan?
           </p>
           <a
             href={checkoutUrl}

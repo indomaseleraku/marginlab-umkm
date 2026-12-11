@@ -41,7 +41,7 @@ function isAppRouteActive(pathname: string, href: string): boolean {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/app/";
-  const { analytics, isPro, syncStatus, engine } = useWorkspace();
+  const { analytics, isPro, syncStatus } = useWorkspace();
   const [quickOpen, setQuickOpen] = useState(false);
   const closeQuick = useCallback(() => setQuickOpen(false), []);
 
@@ -56,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ? "Gagal Sinkron"
         : isPro
           ? "Cloud Pro Aktif"
-          : "Preview Lokal";
+          : "Mode Lokal";
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] lg:grid lg:grid-cols-[248px_1fr]">
@@ -151,12 +151,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          <div className="hidden lg:flex items-center gap-3 text-xs text-[var(--ink-secondary)]">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-canvas)] px-3 py-1 font-mono text-[11px]">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              {engine ? `Rust WASM v${engine.meta.version}` : "Memuat Rust WASM..."}
-            </span>
-            <span className="font-medium">{cycleRange}</span>
+          <div className="hidden lg:flex items-center gap-2.5 text-xs text-[var(--ink-secondary)]">
+            <span className="font-semibold text-[var(--ink-primary)]">Siklus {cycleRange}</span>
+            {analytics && (
+              <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-ink)]">
+                {analytics.cycle.daysRemaining} hari menuju gajian
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2">

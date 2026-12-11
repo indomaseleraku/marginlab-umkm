@@ -10,11 +10,11 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/format";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Beranda", desc: "Ringkasan & 3D Prism Vault" },
-  { href: "/fitur/", label: "Fitur", desc: "Sandbox Parser Rust & Modul" },
-  { href: "/simulator/", label: "Simulator", desc: "Audit Gaji & Skor Anti-Boncos" },
-  { href: "/harga/", label: "Harga", desc: "Cloud Pro Rp 9.900/bln & FAQ" },
-  { href: "/masuk/", label: "Masuk", desc: "Login, Daftar & Klaim Lynk.id" },
+  { href: "/", label: "Beranda", desc: "Ringkasan & demo interaktif" },
+  { href: "/fitur/", label: "Fitur", desc: "Coba catat cepat & modul lengkap" },
+  { href: "/simulator/", label: "Simulator", desc: "Cek kesehatan gaji bulanan" },
+  { href: "/harga/", label: "Harga", desc: "Paket Pro Rp 9.900/bln & FAQ" },
+  { href: "/masuk/", label: "Masuk", desc: "Login, daftar, atau klaim akses" },
 ] as const;
 
 function isRouteActive(pathname: string, href: string): boolean {
@@ -86,8 +86,7 @@ export function SiteNavbar() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <ThemeToggle compact className="md:hidden" />
-            <ThemeToggle className="hidden md:inline-flex" />
+            <ThemeToggle responsiveLabel />
             <Link
               href="/app/"
               className="btn-prism hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-transform active:scale-95"
@@ -192,7 +191,7 @@ export function SiteNavbar() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <p className="text-center text-[11px] text-[var(--ink-muted)]">
-                  Mesin Rust WASM · Sinkron Cloud Rp 9.900/bulan
+                  Langganan Pro · Rp 9.900/bulan
                 </p>
               </div>
             </motion.div>

@@ -106,7 +106,7 @@ export default function TagihanPage() {
           <div className="flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 font-bold text-[var(--ink-primary)]">
               <ShieldAlert className="h-4 w-4 text-amber-500" />
-              Rasio Cicilan & PayLater (DSR)
+              Rasio Cicilan &amp; PayLater
             </span>
             <span className={`font-mono font-bold tabular-nums ${dsrTone}`}>
               {dsrPct.toFixed(1).replace(".", ",")}%

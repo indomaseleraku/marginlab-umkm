@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, CheckCircle2, Cpu, ShieldAlert } from "lucide-react";
+import { ArrowRight, Calculator, CheckCircle2, ShieldAlert } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace-store";
 import { useTheme } from "@/lib/theme";
 import { formatRp } from "@/lib/format";
@@ -94,16 +94,16 @@ export default function SimulatorPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-8">
       <header className="max-w-2xl space-y-2.5">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--accent-ink)]">
-          <Cpu className="h-3.5 w-3.5" />
-          <span>simulate_salary_audit() · Rust WASM</span>
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-bold text-[var(--accent-ink)]">
+          <Calculator className="h-3.5 w-3.5" />
+          <span>Simulator Gaji</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--ink-primary)]">
-          Simulator Gaji & Audit Anti-Boncos
+          Cek Kesehatan Gaji & Batas Jajanmu
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
-          Geser parameter keuanganmu di kiri — mesin Rust langsung menghitung skor kesehatan,
-          estimasi kebocoran 12 bulan, dan batas aman jajan harianmu.
+          Geser angka sesuai kondisimu untuk melihat skor kesehatan keuangan, potensi kebocoran
+          tahunan, dan batas aman jajan harian.
         </p>
       </header>
 
@@ -215,7 +215,7 @@ export default function SimulatorPage() {
                 {[
                   { k: "Kebutuhan", v: audit.needsPct },
                   { k: "Gaya Hidup", v: audit.wantsPct },
-                  { k: "Cicilan DSR", v: audit.debtPct },
+                  { k: "Cicilan", v: audit.debtPct },
                   { k: "Surplus", v: audit.savingsPct },
                 ].map((item) => (
                   <div key={item.k} className="rounded-xl bg-[var(--bg-canvas)] p-3">
@@ -227,11 +227,11 @@ export default function SimulatorPage() {
                 ))}
               </div>
 
-              {/* 3 Tailored Rust Recommendations */}
+              {/* Tailored Recommendations */}
               <div className="prism-surface rounded-[22px] p-5 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--accent-ink)]">
                   {audit.score >= 75 ? <CheckCircle2 className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
-                  <span>Rekomendasi Aksi (Dihitung di Rust)</span>
+                  <span>Rekomendasi untuk Gajimu</span>
                 </div>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--ink-secondary)]">
                   {audit.recommendations.map((rec) => (

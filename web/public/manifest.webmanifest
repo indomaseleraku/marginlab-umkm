@@ -1,7 +1,7 @@
 {
-  "name": "SakuRapi Cloud OS",
+  "name": "SakuRapi",
   "short_name": "SakuRapi",
-  "description": "Aplikasi pengeluaran bulanan, batas aman harian, amplop 50/30/20, dan sinkronisasi Cloud bertenaga Rust WASM.",
+  "description": "Aplikasi pengatur pengeluaran bulanan, batas aman jajan harian, amplop 50/30/20, dan sinkronisasi Cloud.",
   "start_url": "/app/",
   "scope": "/",
   "display": "standalone",

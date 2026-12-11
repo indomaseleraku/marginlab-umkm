@@ -39,7 +39,7 @@ export function KpiBento({ analytics, walletCount }: KpiBentoProps) {
       icon: CalendarClock,
       iconClass: "text-amber-500",
       body: <AnimatedRupiah value={analytics.unpaidBillsTotal} />,
-      foot: `Rasio Utang DSR ${analytics.dsrPct.toFixed(1).replace(".", ",")}% · ${dsrLabel}`,
+      foot: `Rasio cicilan ${analytics.dsrPct.toFixed(1).replace(".", ",")}% · ${dsrLabel}`,
       footClass: "font-semibold text-amber-700 dark:text-amber-400 font-mono tabular-nums",
     },
     {

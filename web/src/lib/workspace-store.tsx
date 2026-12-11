@@ -121,7 +121,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         setWorkspace(syncedWs);
         saveStoredWorkspace(syncedWs);
         setSyncStatus("synced");
-        if (!silent) showToast("Data berhasil disinkronkan ke Supabase Cloud.");
+        if (!silent) showToast("Data berhasil disinkronkan ke Cloud.");
         return true;
       } catch (err) {
         setSyncStatus("error");
@@ -165,7 +165,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         } else {
           setSyncStatus(sess.account.planTier === "pro" ? "synced" : "local");
         }
-        if (!silent) showToast("Data terbaru berhasil ditarik dari Supabase Cloud.");
+        if (!silent) showToast("Data terbaru berhasil dimuat dari Cloud.");
         return true;
       } catch (err) {
         if (isSessionExpiredError(err)) {
@@ -198,7 +198,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
     loadRustEngine()
       .then((api) => setEngine(api))
-      .catch((err) => setEngineError(err instanceof Error ? err.message : "Gagal memuat mesin Rust WASM"));
+      .catch((err) => setEngineError(err instanceof Error ? err.message : "Gagal memuat aplikasi"));
 
     if (localSess?.token) {
       pullFromCloud(true);

@@ -89,7 +89,7 @@ export default function PengaturanPage() {
     const code = licCode.trim().toUpperCase();
     if (!code) return;
     if (!cloudSession?.token) {
-      showToast("Masuk ke akun Cloud di halaman /masuk terlebih dahulu sebelum aktivasi lisensi.");
+      showToast("Masuk ke akun terlebih dahulu sebelum aktivasi kode lisensi.");
       return;
     }
     setBusyLic(true);
@@ -186,10 +186,10 @@ export default function PengaturanPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--ink-primary)]">
-            Pengaturan, Dompet & Akun Pro
+            Pengaturan &amp; Akun
           </h1>
           <p className="text-xs text-[var(--ink-secondary)]">
-            Kelola siklus gajian, daftar rekening/e-wallet, sinkronisasi Cloud Supabase, dan backup data.
+            Kelola siklus gajian, daftar dompet, langganan Pro, dan backup data.
           </p>
         </div>
         <ThemeToggle />
@@ -310,11 +310,11 @@ export default function PengaturanPage() {
           <div className="flex items-center gap-2">
             <Cloud className="h-4 w-4 text-[var(--accent)]" />
             <h2 className="text-sm font-extrabold text-[var(--ink-primary)]">
-              Akun Cloud Supabase & Lisensi Pro (Rp 9.900/bulan)
+              Akun Cloud &amp; Langganan Pro (Rp 9.900/bulan)
             </h2>
           </div>
           <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--accent-ink)]">
-            {isPro ? `PRO AKTIF (${cloudSession?.account.licenseCode || "CLOUD"})` : "PREVIEW LOKAL"}
+            {isPro ? `PRO AKTIF (${cloudSession?.account.licenseCode || "PRO"})` : "BELUM LOGIN"}
           </span>
         </div>
 
@@ -347,7 +347,7 @@ export default function PengaturanPage() {
                     await callSupabaseRpc("fin_logout_session", { p_token: tok }).catch(() => {});
                   }
                   setCloudSession(null);
-                  showToast("Keluar dari sesi Cloud (token dicabut di server).");
+                  showToast("Berhasil keluar dari akun.");
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 px-4 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 cursor-pointer"
               >
@@ -472,20 +472,20 @@ export default function PengaturanPage() {
         <section className="hidden print:block rounded-2xl border border-slate-300 p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-300 pb-3">
             <div>
-              <h2 className="text-lg font-extrabold">Rapor Evaluasi Bulanan SakuRapi Cloud OS</h2>
+              <h2 className="text-lg font-extrabold">Rapor Evaluasi Bulanan SakuRapi</h2>
               <p className="text-xs text-slate-600">
                 Siklus {analytics.cycle.startIso} s/d {analytics.cycle.endIso} · Sisa {analytics.cycle.daysRemaining} hari
               </p>
             </div>
-            <span className="font-mono text-xs font-bold">Rust i64 Report</span>
+            <span className="font-mono text-xs font-bold">Ringkasan Bulanan</span>
           </div>
           <div className="grid grid-cols-4 gap-3 text-xs">
             <div className="rounded-lg border border-slate-300 p-3">
-              <div className="text-slate-600">Safe-to-Spend / Hari</div>
+              <div className="text-slate-600">Batas Aman / Hari</div>
               <strong className="font-mono text-sm">{formatRp(analytics.safeDaily)}</strong>
             </div>
             <div className="rounded-lg border border-slate-300 p-3">
-              <div className="text-slate-600">Saldo Likuid</div>
+              <div className="text-slate-600">Saldo Tersedia</div>
               <strong className="font-mono text-sm">{formatRp(analytics.totalLiquidBalance)}</strong>
             </div>
             <div className="rounded-lg border border-slate-300 p-3">
@@ -493,7 +493,7 @@ export default function PengaturanPage() {
               <strong className="font-mono text-sm">{formatRp(analytics.cycleExpense)}</strong>
             </div>
             <div className="rounded-lg border border-slate-300 p-3">
-              <div className="text-slate-600">Rasio Utang (DSR)</div>
+              <div className="text-slate-600">Rasio Cicilan</div>
               <strong className="font-mono text-sm">{analytics.dsrPct.toFixed(1).replace(".", ",")}%</strong>
             </div>
           </div>

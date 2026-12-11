@@ -88,18 +88,18 @@ export function paintCardFaceCanvas(
   ctx.font = "800 32px 'Plus Jakarta Sans', system-ui, sans-serif";
   ctx.fillText("SakuRapi", 136, 97);
 
-  // Top-right RUST WASM pill
+  // Top-right PRO badge
   ctx.save();
   ctx.fillStyle = "rgba(255,255,255,0.16)";
-  roundRectPath(ctx, 738, 62, 222, 46, 23);
+  roundRectPath(ctx, 760, 62, 200, 46, 23);
   ctx.fill();
   ctx.fillStyle = "#6EE7B7";
   ctx.beginPath();
-  ctx.arc(766, 85, 7, 0, Math.PI * 2);
+  ctx.arc(788, 85, 7, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#ECFDF5";
   ctx.font = "700 20px 'JetBrains Mono', monospace";
-  ctx.fillText("RUST i64 CORE", 785, 92);
+  ctx.fillText("SAKURAPI PRO", 808, 92);
   ctx.restore();
 
   // Brushed metallic gold EMV chip
@@ -138,7 +138,7 @@ export function paintCardFaceCanvas(
   // Main Safe-to-Spend live figure
   ctx.fillStyle = "#A7F3D0";
   ctx.font = "700 22px 'Plus Jakarta Sans', system-ui, sans-serif";
-  ctx.fillText("SAFE-TO-SPEND HARI INI", 64, 304);
+  ctx.fillText("BATAS AMAN HARI INI", 64, 304);
 
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "800 84px 'JetBrains Mono', monospace";
@@ -197,7 +197,7 @@ export function createCardBackTexture(): THREE.CanvasTexture {
     ctx.fillRect(36, 134, 280, 36);
     ctx.fillStyle = "#5EEAD4";
     ctx.font = "700 18px 'JetBrains Mono', monospace";
-    ctx.fillText("ZERO-TRUST CLOUD SYNC", 36, 236);
+    ctx.fillText("CLOUD SYNC AKTIF", 36, 236);
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     ctx.font = "600 14px system-ui, sans-serif";
     ctx.fillText("sakurapi.kimyekaardiansyah.my.id", 36, 268);
