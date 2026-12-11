@@ -8,10 +8,15 @@
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
-      var email = params.get("email") || params.get("customerEmail") || "";
+      var rawEmail = (params.get("email") || params.get("customerEmail") || "")
+        .replace(/[\u0000-\u001F\u007F]/g, "")
+        .trim()
+        .slice(0, 254);
       var next = new URLSearchParams();
       next.set("tab", "klaim");
-      if (email) next.set("email", email.trim());
+      if (/^[^\s@<>(),;:"[\]\\]+@[^\s@<>(),;:"[\]\\]+\.[^\s@<>(),;:"[\]\\]{2,}$/.test(rawEmail)) {
+        next.set("email", rawEmail);
+      }
       window.location.replace("/masuk/?" + next.toString());
     })();
   </script>

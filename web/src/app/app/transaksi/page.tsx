@@ -101,8 +101,10 @@ export default function TransaksiPage() {
 
   const exportCsv = () => {
     const csvCell = (val: string) => {
-      const raw = String(val ?? "");
-      const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      const flat = String(val ?? "")
+        .replace(/[\r\n]+/g, " ")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+      const safe = /^\s*[=+\-@]|\t/.test(flat) ? `'${flat}` : flat;
       return `"${safe.replace(/"/g, '""')}"`;
     };
     const header = "Tanggal,Tipe,Judul,Kategori,Dompet,Nominal\n";

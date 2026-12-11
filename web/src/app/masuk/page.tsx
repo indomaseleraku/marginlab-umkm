@@ -88,7 +88,9 @@ function MasukSplitInner() {
     if (t === "klaim" || t === "daftar") setTab("klaim");
     else if (t === "masuk") setTab("masuk");
     const em = searchParams.get("email") || searchParams.get("customerEmail");
-    if (em) setEmail(em.trim());
+    if (em) {
+      setEmail(em.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 254));
+    }
   }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -98,8 +100,8 @@ function MasukSplitInner() {
       setStatusMsg("Masukkan alamat email yang valid.");
       return;
     }
-    if (password.length < 6) {
-      setStatusMsg("Kata sandi minimal 6 karakter.");
+    if (password.length < 6 || password.length > 128) {
+      setStatusMsg("Kata sandi harus antara 6 hingga 128 karakter.");
       return;
     }
 
@@ -363,6 +365,8 @@ function MasukSplitInner() {
                   id="auth-email"
                   name="email"
                   type="email"
+                  autoComplete="email"
+                  maxLength={254}
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -408,6 +412,8 @@ function MasukSplitInner() {
                     id="auth-name"
                     name="fullName"
                     type="text"
+                    autoComplete="name"
+                    maxLength={80}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nama panggilan atau lengkap"
@@ -423,7 +429,9 @@ function MasukSplitInner() {
                     id="auth-password"
                     name="password"
                     type={showPass ? "text" : "password"}
+                    autoComplete={tab === "masuk" ? "current-password" : "new-password"}
                     minLength={6}
+                    maxLength={128}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

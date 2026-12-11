@@ -9,17 +9,13 @@
     (function () {
       var params = new URLSearchParams(window.location.search);
       var auth = params.get("auth");
-      var mode = params.get("mode");
       if (auth === "login" || auth === "register") {
         var nextAuth = new URLSearchParams();
         nextAuth.set("tab", auth === "register" ? "klaim" : "masuk");
         window.location.replace("/masuk/?" + nextAuth.toString());
         return;
       }
-      var next = new URLSearchParams();
-      if (mode) next.set("mode", mode);
-      var qs = next.toString();
-      window.location.replace("/app/" + (qs ? "?" + qs : ""));
+      window.location.replace("/app/");
     })();
   </script>
 </head>

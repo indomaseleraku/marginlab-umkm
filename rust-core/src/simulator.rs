@@ -15,24 +15,28 @@ pub fn simulate_salary_audit_core(input: &SimInput) -> SimResult {
     let monthly_expense = fixed_needs
         .saturating_add(debt_paylater)
         .saturating_add(monthly_wants);
-    let monthly_surplus = (income - monthly_expense).max(0);
+    let monthly_surplus = income.saturating_sub(monthly_expense).max(0);
 
-    let ideal_needs = income * 50 / 100;
-    let ideal_wants = income * 30 / 100;
-    let ideal_savings = income * 20 / 100;
+    let ideal_needs = ((income as i128 * 50) / 100) as i64;
+    let ideal_wants = ((income as i128 * 30) / 100) as i64;
+    let ideal_savings = ((income as i128 * 20) / 100) as i64;
 
     let needs_pct = round1((fixed_needs as f64 / income as f64) * 100.0);
     let wants_pct = round1((monthly_wants as f64 / income as f64) * 100.0);
     let debt_pct = round1((debt_paylater as f64 / income as f64) * 100.0);
     let savings_pct = round1((monthly_surplus as f64 / income as f64) * 100.0);
 
-    let safe_pool = (income - fixed_needs - debt_paylater - target_savings).max(0);
+    let safe_pool = income
+        .saturating_sub(fixed_needs)
+        .saturating_sub(debt_paylater)
+        .saturating_sub(target_savings)
+        .max(0);
     let safe_daily = safe_pool / 30;
 
-    let excess_wants = (monthly_wants - ideal_wants).max(0);
-    let excess_debt = (debt_paylater - (income * 20 / 100)).max(0);
-    let deficit_spend = (monthly_expense - income).max(0);
-    let monthly_leak = (excess_wants + excess_debt).max(deficit_spend);
+    let excess_wants = monthly_wants.saturating_sub(ideal_wants).max(0);
+    let excess_debt = debt_paylater.saturating_sub(ideal_savings).max(0);
+    let deficit_spend = monthly_expense.saturating_sub(income).max(0);
+    let monthly_leak = excess_wants.saturating_add(excess_debt).max(deficit_spend);
     let annual_leak = monthly_leak.saturating_mul(12);
 
     let mut score: i32 = 100;
@@ -84,11 +88,11 @@ pub fn simulate_salary_audit_core(input: &SimInput) -> SimResult {
     }
 
     if monthly_wants > ideal_wants {
-        let cut_per_day = ((monthly_wants - ideal_wants) / 30).max(1_000);
+        let cut_per_day = (monthly_wants.saturating_sub(ideal_wants) / 30).max(1_000);
         recs.push(format!(
             "Jajan harian melampaui porsi 30%. Turunkan sekitar Rp {}/hari agar hemat hingga Rp {}/tahun.",
             fmt_dots(cut_per_day),
-            fmt_dots(cut_per_day * 360)
+            fmt_dots(cut_per_day.saturating_mul(360))
         ));
     } else {
         recs.push(format!(
@@ -99,7 +103,7 @@ pub fn simulate_salary_audit_core(input: &SimInput) -> SimResult {
     }
 
     if monthly_surplus < target_savings {
-        let gap = target_savings - monthly_surplus;
+        let gap = target_savings.saturating_sub(monthly_surplus);
         recs.push(format!(
             "Surplus bulanan masih kurang Rp {} dari target tabungan. Pisahkan tabungan otomatis di hari pertama gajian.",
             fmt_dots(gap)
@@ -130,7 +134,7 @@ pub fn simulate_salary_audit_core(input: &SimInput) -> SimResult {
 }
 
 fn fmt_dots(n: i64) -> String {
-    let s = n.abs().to_string();
+    let s = n.unsigned_abs().to_string();
     let mut out = String::new();
     for (idx, ch) in s.chars().rev().enumerate() {
         if idx > 0 && idx % 3 == 0 {

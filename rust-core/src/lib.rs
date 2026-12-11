@@ -150,4 +150,24 @@ mod parity_tests {
         assert!(meta.contains("5.0.0"));
         assert_eq!(parse_quick_input("halo tanpa angka", "[]"), "null");
     }
+
+    #[test]
+    fn giant_utf8_input_and_extreme_sim_do_not_panic() {
+        let wallets = seed_wallets();
+        let mut huge = "kopi 28rb qris ".to_string();
+        huge.push_str(&"é".repeat(2000));
+        let parsed = parse_quick_input_core(&huge, &wallets).expect("should parse prefix safely");
+        assert_eq!(parsed.amount, 28_000);
+        assert!(parsed.title.len() <= 512);
+
+        let sim = simulate_salary_audit_core(&SimInput {
+            monthly_income: i64::MAX,
+            fixed_needs: i64::MAX,
+            debt_paylater: i64::MAX,
+            daily_lifestyle: i64::MAX,
+            target_savings: i64::MAX,
+        });
+        assert!(sim.score >= 5 && sim.score <= 100);
+        assert!(sim.safe_daily >= 0);
+    }
 }

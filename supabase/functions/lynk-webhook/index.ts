@@ -1,15 +1,18 @@
-// SakuRapi Cloud OS — Real-Time Lynk.id Payment Webhook (Supabase Edge Function, Hardened)
+// SakuRapi — Real-Time Lynk.id Payment Webhook (Supabase Edge Function, Hardened)
 // 1. Strict X-Lynk-Signature = SHA256(String(grandTotal) + refId + message_id + LYNK_MERCHANT_KEY)
-// 2. Validates minimum paid amount (>= Rp 5.000) and product match ("sakurapi")
+// 2. Validates non-empty grandTotal, minimum paid amount (>= Rp 5.000) or verified 100% official voucher, and product match ("sakurapi")
 // 3. Records paid transaction idempotently in public.fin_payments, mints 48-bit license, extends pro_expires_at (+31d)
 
 const CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://sakurapi.kimyekaardiansyah.my.id",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Lynk-Signature",
 };
 
 const MIN_PRO_PRICE_IDR = 5000;
+const MAX_BODY_BYTES = 262_144;
+const EMAIL_RE =
+  /^[^\s@<>(),;:"[\]\\]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
 const jsonResponse = (body: Record<string, unknown>, status = 200): Response =>
   new Response(JSON.stringify(body), {
@@ -25,6 +28,48 @@ const constantTimeEqual = (a: string, b: string): boolean => {
   }
   return diff === 0;
 };
+
+const isValidEmail = (email: string): boolean => {
+  if (!email || email.length > 254) return false;
+  if (/[\u0000-\u001F\u007F]/.test(email) || email.includes("..")) return false;
+  return EMAIL_RE.test(email);
+};
+
+async function readBodyWithLimit(
+  req: Request,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false; tooLarge: boolean }> {
+  const contentLength = Number(req.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    return { ok: false, tooLarge: true };
+  }
+  if (!req.body) return { ok: true, text: "" };
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return { ok: false, tooLarge: true };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, tooLarge: false };
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { ok: true, text: new TextDecoder().decode(merged) };
+}
 
 const sha256Hex = async (input: string): Promise<string> => {
   const bytes = new TextEncoder().encode(input);
@@ -72,9 +117,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({ ok: false, error: "Webhook merchant key not configured" }, 503);
   }
 
+  const rawRead = await readBodyWithLimit(req, MAX_BODY_BYTES);
+  if (!rawRead.ok) {
+    return jsonResponse(
+      { ok: false, error: rawRead.tooLarge ? "Payload too large" : "Failed to read request body" },
+      rawRead.tooLarge ? 413 : 400,
+    );
+  }
+
   let payload: Record<string, unknown>;
   try {
-    payload = (await req.json()) as Record<string, unknown>;
+    const parsed = JSON.parse(rawRead.text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Non-object JSON");
+    }
+    payload = parsed as Record<string, unknown>;
   } catch {
     return jsonResponse({ ok: false, error: "Invalid JSON payload" }, 400);
   }
@@ -97,7 +154,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const amountStr =
     rawGrandTotal === "" || rawGrandTotal === null || rawGrandTotal === undefined
       ? ""
-      : String(rawGrandTotal);
+      : String(rawGrandTotal).trim();
 
   const receivedSig = (req.headers.get("x-lynk-signature") || "").trim().toLowerCase();
   if (!receivedSig) {
@@ -117,7 +174,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({
       ok: true,
       mode: "testing",
-      message: "Koneksi Webhook Lynk.id -> SakuRapi Supabase Cloud berhasil diverifikasi.",
+      message: "Koneksi Webhook Lynk.id -> SakuRapi berhasil diverifikasi.",
     });
   }
 
@@ -140,7 +197,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     .trim()
     .toLowerCase();
 
-  if (!customerEmail || !customerEmail.includes("@")) {
+  if (!isValidEmail(customerEmail)) {
     return jsonResponse({ ok: false, error: "Missing valid customer email in Lynk payload" }, 422);
   }
 
@@ -160,16 +217,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
-  const grandTotal = Math.round(Number(rawGrandTotal));
+  if (!refId && !messageId) {
+    return jsonResponse({ ok: false, error: "Missing transaction identifier (refId or message_id)" }, 422);
+  }
+
+  // Explicitly require non-empty grandTotal so Number("") !== 0 coercion cannot forge a 100% voucher.
+  const hasGrandTotal = amountStr !== "";
+  const parsedGrandTotal = hasGrandTotal ? Number(amountStr) : Number.NaN;
+  const grandTotal = Number.isFinite(parsedGrandTotal) ? Math.round(parsedGrandTotal) : Number.NaN;
   const totalPrice = Math.round(Number(totals.totalPrice ?? msgData.totalPrice ?? 0));
   const discount = Math.round(Number(totals.discount ?? msgData.discount ?? 0));
   const isOfficialFullVoucher =
+    hasGrandTotal &&
     Number.isFinite(grandTotal) &&
     grandTotal === 0 &&
     Number.isFinite(totalPrice) &&
     totalPrice >= MIN_PRO_PRICE_IDR &&
     Number.isFinite(discount) &&
-    discount >= MIN_PRO_PRICE_IDR;
+    discount >= totalPrice;
   const amount = isOfficialFullVoucher ? totalPrice : grandTotal;
 
   if (!Number.isFinite(grandTotal) || grandTotal < 0 || !Number.isFinite(amount) || amount < MIN_PRO_PRICE_IDR) {
@@ -206,10 +271,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const customerName = String(
     customer.name ?? msgData.customerName ?? customerEmail.split("@")[0]
-  ).trim();
-  const customerMobile = String(customer.phone ?? customer.mobile ?? "").trim();
-  const productName = rawProductName || "SakuRapi Cloud OS Pro Bulanan";
-  const txId = refId ? `lynk_${refId}` : `lynk_${messageId || Date.now()}`;
+  )
+    .trim()
+    .slice(0, 80);
+  const customerMobile = String(customer.phone ?? customer.mobile ?? "").trim().slice(0, 32);
+  const productName = (rawProductName || "SakuRapi Pro Bulanan").slice(0, 120);
+  const txId = (refId ? `lynk_${refId}` : `lynk_${messageId}`).slice(0, 120);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -217,37 +284,46 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({ ok: false, error: "Supabase runtime secrets unavailable" }, 500);
   }
 
-  const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/fin_record_mayar_payment`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: serviceRoleKey,
-      Authorization: `Bearer ${serviceRoleKey}`,
-    },
-    body: JSON.stringify({
-      p_event: `lynk:${eventName || "payment.received"}`,
-      p_tx_id: txId,
-      p_email: customerEmail,
-      p_name: customerName,
-      p_mobile: customerMobile,
-      p_amount: amount,
-      p_product_name: productName,
-      p_raw_payload: payload,
-    }),
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  let rpcRes: Response;
+  try {
+    rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/fin_record_mayar_payment`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
+      },
+      body: JSON.stringify({
+        p_event: `lynk:${eventName || "payment.received"}`,
+        p_tx_id: txId,
+        p_email: customerEmail,
+        p_name: customerName,
+        p_mobile: customerMobile,
+        p_amount: amount,
+        p_product_name: productName,
+        p_raw_payload: payload,
+      }),
+      signal: controller.signal,
+    });
+  } catch {
+    return jsonResponse({ ok: false, error: "Payment storage timeout" }, 504);
+  } finally {
+    clearTimeout(timer);
+  }
 
-  const rpcJson = await rpcRes.json().catch(() => ({}));
-  if (!rpcRes.ok) {
-    return jsonResponse(
-      { ok: false, error: "Failed to persist Lynk.id payment", detail: rpcJson },
-      500
-    );
+  const rpcJson = (await rpcRes.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!rpcRes.ok || rpcJson?.ok === false) {
+    console.error("fin_record_mayar_payment failed:", rpcRes.status);
+    return jsonResponse({ ok: false, error: "Failed to persist Lynk.id payment" }, 500);
   }
 
   return jsonResponse({
     ok: true,
     provider: "lynk.id",
     event: eventName,
-    result: rpcJson,
+    recorded: true,
+    alreadyProcessed: Boolean(rpcJson?.alreadyProcessed),
   });
 });

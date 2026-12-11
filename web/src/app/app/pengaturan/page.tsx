@@ -58,6 +58,7 @@ export default function PengaturanPage() {
   const [licCode, setLicCode] = useState("");
   const [busyLic, setBusyLic] = useState(false);
   const [busyBonus, setBusyBonus] = useState(false);
+  const [busyLogout, setBusyLogout] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleSaveSettings = (e: React.FormEvent) => {
@@ -269,6 +270,7 @@ export default function PengaturanPage() {
         <form onSubmit={handleAddWallet} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-3 border-t border-[var(--border-default)]">
           <input
             type="text"
+            maxLength={64}
             value={wName}
             onChange={(e) => setWName(e.target.value)}
             placeholder="Nama dompet baru (misal: Bank Jago)"
@@ -347,18 +349,51 @@ export default function PengaturanPage() {
               </button>
               <button
                 type="button"
+                disabled={busyLogout}
                 onClick={async () => {
-                  const tok = cloudSession?.token;
-                  if (tok) {
-                    await callSupabaseRpc("fin_logout_session", { p_token: tok }).catch(() => {});
+                  setBusyLogout(true);
+                  try {
+                    const tok = cloudSession?.token;
+                    if (tok) {
+                      await callSupabaseRpc("fin_logout_session", { p_token: tok }).catch(() => {});
+                    }
+                    setCloudSession(null);
+                    showToast("Berhasil keluar dari akun.");
+                  } finally {
+                    setBusyLogout(false);
                   }
-                  setCloudSession(null);
-                  showToast("Berhasil keluar dari akun.");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 px-4 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 px-4 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 cursor-pointer disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Keluar
+              </button>
+              <button
+                type="button"
+                disabled={busyLogout}
+                onClick={async () => {
+                  setBusyLogout(true);
+                  try {
+                    const tok = cloudSession?.token;
+                    if (tok) {
+                      await callSupabaseRpc("fin_logout_all_sessions", { p_token: tok });
+                    }
+                    setCloudSession(null);
+                    showToast("Semua sesi di seluruh perangkat telah dicabut.");
+                  } catch (err) {
+                    showToast(
+                      err instanceof Error
+                        ? `Gagal mencabut sesi perangkat lain: ${err.message}`
+                        : "Gagal mencabut sesi perangkat lain. Periksa koneksi lalu coba lagi."
+                    );
+                  } finally {
+                    setBusyLogout(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/50 bg-rose-500/10 px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-50"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Keluar Semua Perangkat
               </button>
             </div>
           </div>
@@ -368,6 +403,7 @@ export default function PengaturanPage() {
           <form onSubmit={handleActivateLicense} className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
+              maxLength={32}
               value={licCode}
               onChange={(e) => setLicCode(e.target.value)}
               placeholder="Perpanjang / masukkan kode lisensi baru SR-XXXX dari Lynk.id"

@@ -251,7 +251,38 @@ def main() -> None:
         service_key = next(k["api_key"] for k in keys if k.get("name") == "service_role")
 
         try:
-            # 4a. Verify send-otp CORS, anti-enumeration (1st=200 & 2nd=429 cooldown even for non-buyer), zero OTP leakage
+            # 4a. Verify send-otp CORS, bad-email/oversize hardening, anti-enumeration (1st=200 & 2nd=429 cooldown), zero OTP leakage
+            st_bad_em, _ = call_send_otp("bad\r\nheader@evil.test", "claim")
+            check(st_bad_em == 400, f"send-otp rejects CRLF/malformed email (HTTP {st_bad_em})")
+
+            big_req = urllib.request.Request(
+                f"{SUPA_URL}/functions/v1/send-otp",
+                data=(b'{"email":"a@b.co","pad":"' + (b"x" * 5000) + b'"}'),
+                headers={"Content-Type": "application/json", "Origin": "https://sakurapi.kimyekaardiansyah.my.id"},
+                method="POST",
+            )
+            try:
+                urllib.request.urlopen(big_req, timeout=15)
+                check(False, "send-otp unexpectedly accepted >4KB body")
+            except urllib.error.HTTPError as err:
+                check(err.code == 413, f"send-otp rejects oversized body >4KB (HTTP {err.code})")
+
+            # Verify lynk-webhook rejects forged/empty-grandTotal voucher payload (401) & oversized payload (413)
+            forged_hook = urllib.request.Request(
+                f"{SUPA_URL}/functions/v1/lynk-webhook",
+                data=json.dumps({
+                    "event": "payment.received",
+                    "data": {"message_id": "m1", "message_data": {"refId": "r1", "totals": {"grandTotal": "", "totalPrice": 9900, "discount": 9900}}},
+                }).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-Lynk-Signature": "0" * 64},
+                method="POST",
+            )
+            try:
+                urllib.request.urlopen(forged_hook, timeout=15)
+                check(False, "lynk-webhook unexpectedly accepted forged signature")
+            except urllib.error.HTTPError as err:
+                check(err.code == 401, f"lynk-webhook rejects forged signature / empty grandTotal (HTTP {err.code})")
+
             st_u1, d_u1 = call_send_otp(unpaid_email, "claim")
             st_u2, d_u2 = call_send_otp(unpaid_email, "claim")
             check(
@@ -263,7 +294,7 @@ def main() -> None:
                 "send-otp enforces 45s cooldown even on ineligible email (zero 2-call enumeration oracle)",
             )
 
-            # 4b. Seed paid Lynk.id purchase via service_role RPC
+            # 4b. Seed paid Lynk.id purchase via service_role RPC + verify strict idempotency
             seeded = call_service_rpc(
                 "fin_record_mayar_payment",
                 {
@@ -271,8 +302,8 @@ def main() -> None:
                     "p_email": test_email,
                     "p_name": "E2E Buyer",
                     "p_mobile": "",
-                    "p_product_name": "SakuRapi Cloud OS Pro",
-                    "p_amount": 5000,
+                    "p_product_name": "SakuRapi Pro",
+                    "p_amount": 9900,
                     "p_event": "payment.received",
                     "p_raw_payload": {"e2e": True},
                 },
@@ -280,6 +311,25 @@ def main() -> None:
             )
             check(seeded.get("ok") is True and str(seeded.get("licenseCode", "")).startswith("SR-"), "fin_record_mayar_payment minted 48-bit SR-XXXX license")
             minted_code = seeded["licenseCode"]
+
+            seeded_dup = call_service_rpc(
+                "fin_record_mayar_payment",
+                {
+                    "p_tx_id": test_tx_id,
+                    "p_email": test_email,
+                    "p_name": "E2E Buyer",
+                    "p_mobile": "",
+                    "p_product_name": "SakuRapi Pro",
+                    "p_amount": 9900,
+                    "p_event": "payment.received",
+                    "p_raw_payload": {"e2e": True},
+                },
+                service_key,
+            )
+            check(
+                seeded_dup.get("ok") is True and seeded_dup.get("alreadyProcessed") is True and seeded_dup.get("licenseCode") == minted_code,
+                "fin_record_mayar_payment duplicate tx_id is strictly idempotent",
+            )
 
             # 4c. Pre-claim takeover & wrong-OTP checks on paid buyer
             empty_claim = call_rpc("fin_claim_mayar_access", {"p_email": test_email, "p_password": "AttackerPassword123!"})
@@ -357,6 +407,21 @@ def main() -> None:
             returning = call_rpc("fin_claim_mayar_access", {"p_email": test_email, "p_password": "TestPassword123!"})
             check(returning.get("ok") is True and returning.get("createdNew") is False, "Returning owner password-only claim verified")
 
+            # Verify zero 1-request account enumeration oracle & password >128 char bcrypt DoS cap
+            enum_existing = call_rpc("fin_claim_mayar_access", {"p_email": test_email, "p_password": "WrongPassword999!"})
+            enum_missing = call_rpc("fin_claim_mayar_access", {"p_email": unpaid_email, "p_password": "WrongPassword999!"})
+            check(
+                enum_existing.get("ok") is False
+                and enum_existing.get("requireOtp") is True
+                and enum_existing == enum_missing,
+                "fin_claim_mayar_access wrong-password without OTP matches nonexistent response (zero enumeration oracle)",
+            )
+            expect_rpc_error(
+                "fin_login_account",
+                {"p_email": test_email, "p_password": "A" * 129},
+                "Password >128 chars rejected (anti-bcrypt DoS)",
+            )
+
             # 4g. 5x wrong OTP triggers lockout & exhausts OTP on a paid buyer email
             brute_tx_id = f"e2e_brute_tx_{pid}"
             call_service_rpc(
@@ -412,13 +477,21 @@ def main() -> None:
             call_rpc("fin_logout_session", {"p_token": token})
             expect_rpc_error("fin_pull_workspace", {"p_token": token}, "Revoked session rejected after fin_logout_session")
 
+            # Verify fin_logout_all_sessions revokes ALL active sessions across devices
+            call_rpc("fin_logout_all_sessions", {"p_token": returning["token"]})
+            expect_rpc_error("fin_pull_workspace", {"p_token": returning["token"]}, "Session 1 revoked by fin_logout_all_sessions")
+            expect_rpc_error("fin_pull_workspace", {"p_token": login["token"]}, "Session 2 revoked by fin_logout_all_sessions")
+
+            login_fresh = call_rpc("fin_login_account", {"p_email": test_email, "p_password": "TestPassword123!"})
+            check(bool(login_fresh.get("token")), "Fresh login after logout-all succeeded")
+
             # Verify expired Pro account is rejected on BOTH fin_login_account and fin_pull_workspace
             mgmt_req("/database/query", method="POST", body={
                 "query": f"UPDATE public.fin_accounts SET pro_expires_at = now() - interval '1 day' WHERE lower(email) = '{test_email}';"
                          f"UPDATE public.fin_payments SET created_at = now() - interval '40 days' WHERE mayar_tx_id = '{test_tx_id}';"
             })
             expect_rpc_error("fin_login_account", {"p_email": test_email, "p_password": "TestPassword123!"}, "Expired Pro account blocked on fin_login_account")
-            expect_rpc_error("fin_pull_workspace", {"p_token": login["token"]}, "Expired Pro session blocked on fin_pull_workspace")
+            expect_rpc_error("fin_pull_workspace", {"p_token": login_fresh["token"]}, "Expired Pro session blocked on fin_pull_workspace")
         finally:
             all_emails = ",".join(f"'{e}'" for e in (test_email, demo_email, unpaid_email, brute_email, bad_lic_email, thief_email))
             cleanup_sql = (
@@ -428,7 +501,7 @@ def main() -> None:
                 f"DELETE FROM public.fin_payments WHERE mayar_tx_id IN ('{test_tx_id}', 'e2e_brute_tx_{pid}');"
                 f"DELETE FROM public.fin_licenses WHERE mayar_tx_id IN ('{test_tx_id}', 'e2e_brute_tx_{pid}');"
                 f"DELETE FROM public.fin_email_otps WHERE lower(email) IN ({all_emails});"
-                f"DELETE FROM public.fin_rate_limits WHERE bucket_key LIKE '%{pid}%' OR bucket_key LIKE 'otp_ip:%';"
+                f"DELETE FROM public.fin_rate_limits WHERE bucket_key LIKE '%{pid}%';"
             )
             mgmt_req("/database/query", method="POST", body={"query": cleanup_sql})
             print("[PASS] Cleaned up temporary Supabase E2E test rows")

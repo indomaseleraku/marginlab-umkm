@@ -283,8 +283,21 @@ fn parse_scaled_decimal(num_str: &str, mult: i64) -> Option<i64> {
     }
 }
 
+const MAX_QUICK_INPUT_BYTES: usize = 512;
+
+fn truncate_utf8_bytes(s: &str, max_bytes: usize) -> &str {
+    if s.len() <= max_bytes {
+        return s;
+    }
+    let mut idx = max_bytes;
+    while idx > 0 && !s.is_char_boundary(idx) {
+        idx -= 1;
+    }
+    &s[..idx]
+}
+
 pub fn parse_quick_input_core(raw_text: &str, wallets: &[Wallet]) -> Option<ParsedInput> {
-    let raw = raw_text.trim();
+    let raw = truncate_utf8_bytes(raw_text.trim(), MAX_QUICK_INPUT_BYTES).trim();
     if raw.is_empty() {
         return None;
     }

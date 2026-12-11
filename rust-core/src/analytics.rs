@@ -57,30 +57,35 @@ pub fn compute_workspace_analytics_core(ws: &Workspace, today_iso: &str) -> Work
         {
             match tx.tx_type.as_str() {
                 "income" => {
-                    cycle_income += amt;
+                    cycle_income = cycle_income.saturating_add(amt);
                 }
                 "expense" => {
-                    cycle_expense += amt;
-                    *cat_spent.entry(tx.category_id.clone()).or_insert(0) += amt;
+                    cycle_expense = cycle_expense.saturating_add(amt);
+                    let cat_entry = cat_spent.entry(tx.category_id.clone()).or_insert(0);
+                    *cat_entry = cat_entry.saturating_add(amt);
                     match category_group(&tx.category_id) {
-                        "needs" => group_spent.needs += amt,
-                        "wants" => group_spent.wants += amt,
-                        "debt" => group_spent.debt += amt,
-                        "savings" => group_spent.savings += amt,
-                        _ => group_spent.needs += amt,
+                        "needs" => group_spent.needs = group_spent.needs.saturating_add(amt),
+                        "wants" => group_spent.wants = group_spent.wants.saturating_add(amt),
+                        "debt" => group_spent.debt = group_spent.debt.saturating_add(amt),
+                        "savings" => group_spent.savings = group_spent.savings.saturating_add(amt),
+                        _ => group_spent.needs = group_spent.needs.saturating_add(amt),
                     }
-                    *daily_spend_map.entry(tx.date.clone()).or_insert(0) += amt;
+                    let day_entry = daily_spend_map.entry(tx.date.clone()).or_insert(0);
+                    *day_entry = day_entry.saturating_add(amt);
                 }
                 "transfer" if tx.category_id == "tabungan" => {
-                    cycle_saved += amt;
-                    group_spent.savings += amt;
+                    cycle_saved = cycle_saved.saturating_add(amt);
+                    group_spent.savings = group_spent.savings.saturating_add(amt);
                 }
                 _ => {}
             }
         }
     }
 
-    let total_liquid_balance: i64 = wallet_balances.values().copied().sum();
+    let total_liquid_balance: i64 = wallet_balances
+        .values()
+        .copied()
+        .fold(0i64, i64::saturating_add);
     let base_income = if ws.settings.monthly_income > 0 {
         ws.settings.monthly_income
     } else {
@@ -93,24 +98,35 @@ pub fn compute_workspace_analytics_core(ws: &Workspace, today_iso: &str) -> Work
     for bill in &ws.bills {
         let amt = bill.amount.max(0);
         if bill.paid_cycle != cycle.cycle_key {
-            unpaid_bills_total += amt;
+            unpaid_bills_total = unpaid_bills_total.saturating_add(amt);
             if bill.is_debt {
-                monthly_debt_bills += amt;
+                monthly_debt_bills = monthly_debt_bills.saturating_add(amt);
             }
         }
     }
 
-    let total_budget_limit: i64 = ws.budgets.iter().map(|b| b.limit.max(0)).sum();
+    let total_budget_limit: i64 = ws
+        .budgets
+        .iter()
+        .map(|b| b.limit.max(0))
+        .fold(0i64, i64::saturating_add);
     let safety_buffer = ws.settings.safety_buffer.clamp(0, 1_000_000_000_000);
 
-    let liquid_pool = total_liquid_balance - safety_buffer - unpaid_bills_total;
-    let budget_pool = (effective_income - safety_buffer).max(total_budget_limit)
-        - cycle_expense
-        - unpaid_bills_total;
+    let liquid_pool = total_liquid_balance
+        .saturating_sub(safety_buffer)
+        .saturating_sub(unpaid_bills_total);
+    let budget_pool = effective_income
+        .saturating_sub(safety_buffer)
+        .max(total_budget_limit)
+        .saturating_sub(cycle_expense)
+        .saturating_sub(unpaid_bills_total);
     let spendable_pool = liquid_pool.min(budget_pool).max(0);
     let safe_daily = (spendable_pool / cycle.days_remaining.max(1)).max(0);
 
-    let net_surplus = (effective_income - cycle_expense - unpaid_bills_total).max(0);
+    let net_surplus = effective_income
+        .saturating_sub(cycle_expense)
+        .saturating_sub(unpaid_bills_total)
+        .max(0);
     let savings_rate = if effective_income > 0 {
         let raw = ((cycle_saved as f64 + net_surplus as f64 * 0.25) / effective_income as f64)
             * 100.0;
@@ -274,5 +290,46 @@ mod tests {
         assert_eq!(ws.settings.monthly_income, 8_500_000);
         let a = compute_workspace_analytics_core(&ws, "2026-12-10");
         assert_eq!(a.total_liquid_balance, 1_000_000);
+    }
+
+    #[test]
+    fn extreme_i64_values_saturate_without_panic() {
+        let mut ws = fixture_workspace();
+        ws.wallets[0].initial_balance = i64::MAX;
+        ws.wallets[1].initial_balance = i64::MAX;
+        ws.transactions.push(Transaction {
+            id: "t-huge-1".into(),
+            date: "2026-12-03".into(),
+            tx_type: "expense".into(),
+            title: "Huge".into(),
+            category_id: "makan".into(),
+            wallet_id: "w-bca".into(),
+            to_wallet_id: None,
+            amount: i64::MAX,
+        });
+        ws.transactions.push(Transaction {
+            id: "t-huge-2".into(),
+            date: "2026-12-03".into(),
+            tx_type: "expense".into(),
+            title: "Huge 2".into(),
+            category_id: "makan".into(),
+            wallet_id: "w-bca".into(),
+            to_wallet_id: None,
+            amount: i64::MAX,
+        });
+        let a = compute_workspace_analytics_core(&ws, "2026-12-10");
+        assert_eq!(a.cycle_expense, i64::MAX);
+        assert_eq!(a.wallet_balances["w-bca"], i64::MIN);
+        assert_eq!(a.wallet_balances["w-save"], i64::MAX);
+        assert_eq!(a.total_liquid_balance, -1);
+        assert!(a.safe_daily >= 0);
+
+        let mut ws_pos = fixture_workspace();
+        ws_pos.transactions.clear();
+        ws_pos.wallets[0].initial_balance = i64::MAX;
+        ws_pos.wallets[1].initial_balance = i64::MAX;
+        let a_pos = compute_workspace_analytics_core(&ws_pos, "2026-12-10");
+        assert_eq!(a_pos.total_liquid_balance, i64::MAX);
+        assert!(a_pos.safe_daily >= 0);
     }
 }

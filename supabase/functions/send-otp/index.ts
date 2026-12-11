@@ -1,18 +1,15 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const ALLOWED_ORIGINS = new Set([
-  "https://sakurapi.kimyekaardiansyah.my.id",
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-]);
+const PROD_ORIGIN = "https://sakurapi.kimyekaardiansyah.my.id";
+const MAX_BODY_BYTES = 4096;
+const IPV4_RE = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+const IPV6_RE = /^[0-9a-fA-F:]{2,45}$/;
+const EMAIL_RE =
+  /^[^\s@<>(),;:"[\]\\]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
-function corsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get("origin") || "";
-  const allowedOrigin = ALLOWED_ORIGINS.has(origin)
-    ? origin
-    : "https://sakurapi.kimyekaardiansyah.my.id";
+function corsHeaders(): Record<string, string> {
   return {
-    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Origin": PROD_ORIGIN,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "content-type, apikey, authorization",
     "Vary": "Origin",
@@ -20,24 +17,82 @@ function corsHeaders(req: Request): Record<string, string> {
   };
 }
 
+function sanitizeIp(raw: string | null): string {
+  const v = (raw || "").trim().slice(0, 64);
+  if (!v) return "";
+  if (IPV4_RE.test(v)) {
+    return v.split(".").every((oct) => Number(oct) <= 255) ? v : "";
+  }
+  if (v.includes(":") && IPV6_RE.test(v)) return v;
+  return "";
+}
+
 function extractClientIp(req: Request): string {
-  const cfIp = (req.headers.get("cf-connecting-ip") || "").trim();
-  if (cfIp) return cfIp.slice(0, 64);
-  const xff = (req.headers.get("x-forwarded-for") || "").split(",")[0]?.trim() || "";
-  return xff.slice(0, 64);
+  const cfIp = sanitizeIp(req.headers.get("cf-connecting-ip"));
+  if (cfIp) return cfIp;
+  const realIp = sanitizeIp(req.headers.get("x-real-ip"));
+  if (realIp) return realIp;
+  const xffParts = (req.headers.get("x-forwarded-for") || "")
+    .split(",")
+    .map((part) => sanitizeIp(part))
+    .filter(Boolean);
+  // Use rightmost proxy-appended IP so client-injected X-Forwarded-For cannot spoof rate limits.
+  return xffParts.length > 0 ? xffParts[xffParts.length - 1] : "";
+}
+
+function isValidEmail(email: string): boolean {
+  if (!email || email.length > 254) return false;
+  if (/[\u0000-\u001F\u007F]/.test(email) || email.includes("..")) return false;
+  return EMAIL_RE.test(email);
+}
+
+async function readBodyWithLimit(
+  req: Request,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false; tooLarge: boolean }> {
+  const contentLength = Number(req.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    return { ok: false, tooLarge: true };
+  }
+  if (!req.body) return { ok: true, text: "" };
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return { ok: false, tooLarge: true };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, tooLarge: false };
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { ok: true, text: new TextDecoder().decode(merged) };
 }
 
 function buildOtpHtml(code: string, purpose: string, expiresMinutes: number): string {
   const actionLabel = purpose === "claim"
-    ? "aktivasi lisensi Cloud Pro Lynk.id"
-    : "pendaftaran akun Cloud SakuRapi";
+    ? "aktivasi lisensi SakuRapi Pro Lynk.id"
+    : "verifikasi akun SakuRapi";
   return `<!DOCTYPE html>
 <html lang="id">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
 <body style="margin:0;padding:24px;background:#f4f7f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:32px;">
     <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#059669;margin-bottom:8px;">
-      SakuRapi Cloud OS
+      SakuRapi
     </div>
     <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#0f172a;">
       Kode Verifikasi Email Anda
@@ -62,7 +117,7 @@ function buildOtpHtml(code: string, purpose: string, expiresMinutes: number): st
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
-  const headers = corsHeaders(req);
+  const headers = corsHeaders();
 
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers });
@@ -74,9 +129,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
+  const rawRead = await readBodyWithLimit(req, MAX_BODY_BYTES);
+  if (!rawRead.ok) {
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error: rawRead.tooLarge ? "Ukuran payload terlalu besar." : "Gagal membaca body permintaan.",
+      }),
+      { status: rawRead.tooLarge ? 413 : 400, headers },
+    );
+  }
+
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    const parsed = JSON.parse(rawRead.text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Non-object JSON");
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "Format payload JSON tidak valid." }), {
       status: 400,
@@ -88,7 +158,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const rawPurpose = String(body?.purpose ?? "claim").trim().toLowerCase();
   const purpose = rawPurpose === "register" ? "register" : "claim";
 
-  if (!email || !email.includes("@") || email.length > 254) {
+  if (!isValidEmail(email)) {
     return new Response(JSON.stringify({ ok: false, error: "Masukkan alamat email yang valid." }), {
       status: 400,
       headers,
@@ -181,7 +251,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       body: JSON.stringify({
         from: fromEmail,
         to: [email],
-        subject: "Kode Verifikasi Akun SakuRapi Cloud OS",
+        subject: "Kode Verifikasi Akun SakuRapi",
         html: buildOtpHtml(otpCode, purpose, expiresMinutes),
         text: `Kode OTP SakuRapi Anda: ${otpCode}\nBerlaku ${expiresMinutes} menit dan hanya untuk satu kali pakai. Jangan bagikan kode ini kepada siapa pun.`,
       }),
