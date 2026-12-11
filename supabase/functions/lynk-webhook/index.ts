@@ -150,7 +150,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const totals = (
     msgData.totals && typeof msgData.totals === "object" ? msgData.totals : {}
   ) as Record<string, unknown>;
-  const rawGrandTotal = totals.grandTotal ?? msgData.grandTotal ?? msgData.amount ?? "";
+  const rawGrandTotal =
+    totals.grandTotal ?? totals.grand_total ?? msgData.grandTotal ?? msgData.grand_total ?? msgData.amount ?? "";
   const amountStr =
     rawGrandTotal === "" || rawGrandTotal === null || rawGrandTotal === undefined
       ? ""
@@ -179,6 +180,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   if (!isPaidEvent(eventName, messageAction)) {
+    console.log(JSON.stringify({ tag: "lynk_webhook_ignored", reason: "not_paid_event", eventName, messageAction }));
     return jsonResponse({
       ok: true,
       ignored: true,
@@ -221,23 +223,71 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({ ok: false, error: "Missing transaction identifier (refId or message_id)" }, 422);
   }
 
+  const items = Array.isArray(msgData.items) ? msgData.items : [];
+  const itemTitles = items
+    .map((it) => {
+      if (!it || typeof it !== "object") return "";
+      const row = it as Record<string, unknown>;
+      return String(row.title ?? row.name ?? row.product_name ?? row.productTitle ?? "").trim();
+    })
+    .filter(Boolean);
+  const itemPriceSum = items.reduce((acc, it) => {
+    if (!it || typeof it !== "object") return acc;
+    const row = it as Record<string, unknown>;
+    const price = Number(row.price ?? row.unit_price ?? row.amount ?? 0);
+    const qty = Math.max(1, Number(row.qty ?? row.quantity ?? 1) || 1);
+    return Number.isFinite(price) && price > 0 ? acc + Math.round(price * qty) : acc;
+  }, 0);
+
   // Explicitly require non-empty grandTotal so Number("") !== 0 coercion cannot forge a 100% voucher.
+  // Because X-Lynk-Signature (with LYNK_MERCHANT_KEY) is already verified above, a signed grandTotal === 0
+  // on a >= Rp 5.000 SakuRapi product (via totals.totalPrice, totals.total_price, or items price sum, or explicit
+  // voucher/discount fields) is an authentic 100% merchant voucher order from Lynk.id.
   const hasGrandTotal = amountStr !== "";
   const parsedGrandTotal = hasGrandTotal ? Number(amountStr) : Number.NaN;
   const grandTotal = Number.isFinite(parsedGrandTotal) ? Math.round(parsedGrandTotal) : Number.NaN;
-  const totalPrice = Math.round(Number(totals.totalPrice ?? msgData.totalPrice ?? 0));
-  const discount = Math.round(Number(totals.discount ?? msgData.discount ?? 0));
+  const rawTotalPrice = Math.round(
+    Number(totals.totalPrice ?? totals.total_price ?? msgData.totalPrice ?? msgData.total_price ?? 0)
+  );
+  const totalPrice = Math.max(
+    Number.isFinite(rawTotalPrice) ? rawTotalPrice : 0,
+    itemPriceSum
+  );
+  const rawDiscount = Math.abs(
+    Math.round(
+      Number(
+        totals.discount ??
+          totals.voucher ??
+          totals.voucherDiscount ??
+          totals.voucher_discount ??
+          totals.couponDiscount ??
+          totals.promoDiscount ??
+          msgData.discount ??
+          0
+      )
+    )
+  );
+  const effectiveListPrice = Math.max(totalPrice, Number.isFinite(rawDiscount) ? rawDiscount : 0);
   const isOfficialFullVoucher =
     hasGrandTotal &&
     Number.isFinite(grandTotal) &&
     grandTotal === 0 &&
-    Number.isFinite(totalPrice) &&
-    totalPrice >= MIN_PRO_PRICE_IDR &&
-    Number.isFinite(discount) &&
-    discount >= totalPrice;
-  const amount = isOfficialFullVoucher ? totalPrice : grandTotal;
+    effectiveListPrice >= MIN_PRO_PRICE_IDR;
+  const amount = isOfficialFullVoucher ? effectiveListPrice : grandTotal;
 
   if (!Number.isFinite(grandTotal) || grandTotal < 0 || !Number.isFinite(amount) || amount < MIN_PRO_PRICE_IDR) {
+    console.log(
+      JSON.stringify({
+        tag: "lynk_webhook_ignored",
+        reason: "amount_below_minimum",
+        amountStr,
+        grandTotal,
+        rawTotalPrice,
+        itemPriceSum,
+        rawDiscount,
+        totalsKeys: Object.keys(totals),
+      })
+    );
     return jsonResponse({
       ok: true,
       ignored: true,
@@ -247,20 +297,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
-  const items = Array.isArray(msgData.items) ? msgData.items : [];
-  const itemTitles = items
-    .map((it) =>
-      it && typeof it === "object"
-        ? String((it as Record<string, unknown>).title ?? (it as Record<string, unknown>).name ?? "").trim()
-        : ""
-    )
-    .filter(Boolean);
-  const rawProductName = String(itemTitles[0] ?? msgData.productName ?? "").trim();
+  const rawProductName = String(
+    itemTitles[0] ?? msgData.productName ?? msgData.product_name ?? ""
+  ).trim();
   const matchesSakuRapi =
     itemTitles.some((t) => t.toLowerCase().includes("sakurapi")) ||
     rawProductName.toLowerCase().includes("sakurapi");
 
   if (!matchesSakuRapi) {
+    console.log(
+      JSON.stringify({
+        tag: "lynk_webhook_ignored",
+        reason: "unrelated_product",
+        productName: rawProductName || "unknown",
+        itemCount: items.length,
+      })
+    );
     return jsonResponse({
       ok: true,
       ignored: true,
