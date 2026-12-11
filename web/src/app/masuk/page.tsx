@@ -155,8 +155,9 @@ function MasukSplitInner() {
         if (res?.ok && res.token && res.account?.planTier === "pro") {
           setCloudSession({ token: res.token, account: res.account });
           await pullFromCloud(true);
-          setStatusMsg(`Akses SakuRapi Pro aktif (${res.account.licenseCode || "PRO"}).`);
+          setStatusMsg(`Akses SakuRapi Pro aktif (${res.account.licenseCode || "PRO"}). Mengalihkan ke dashboard...`);
           showToast("Pembayaran Lynk.id terkonfirmasi! Akun Pro aktif.");
+          router.push("/app/");
         } else {
           setStatusMsg("Belum ditemukan pembayaran lunas Lynk.id untuk email ini.");
         }
