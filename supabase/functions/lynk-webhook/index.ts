@@ -160,13 +160,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
-  const amount = Math.round(Number(rawGrandTotal));
-  if (!Number.isFinite(amount) || amount < MIN_PRO_PRICE_IDR) {
+  const grandTotal = Math.round(Number(rawGrandTotal));
+  const totalPrice = Math.round(Number(totals.totalPrice ?? msgData.totalPrice ?? 0));
+  const discount = Math.round(Number(totals.discount ?? msgData.discount ?? 0));
+  const isOfficialFullVoucher =
+    Number.isFinite(grandTotal) &&
+    grandTotal === 0 &&
+    Number.isFinite(totalPrice) &&
+    totalPrice >= MIN_PRO_PRICE_IDR &&
+    Number.isFinite(discount) &&
+    discount >= MIN_PRO_PRICE_IDR;
+  const amount = isOfficialFullVoucher ? totalPrice : grandTotal;
+
+  if (!Number.isFinite(grandTotal) || grandTotal < 0 || !Number.isFinite(amount) || amount < MIN_PRO_PRICE_IDR) {
     return jsonResponse({
       ok: true,
       ignored: true,
       reason: "amount_below_minimum",
-      amount: Number.isFinite(amount) ? amount : 0,
+      amount: Number.isFinite(grandTotal) ? grandTotal : 0,
       minRequired: MIN_PRO_PRICE_IDR,
     });
   }

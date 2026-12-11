@@ -41,7 +41,10 @@ def call_rpc(fn: str, payload: dict) -> dict:
 
 def expect_rpc_error(fn: str, payload: dict, label: str) -> None:
     try:
-        call_rpc(fn, payload)
+        res = call_rpc(fn, payload)
+        if isinstance(res, dict) and res.get("ok") is False:
+            check(True, f"{label} rejected as expected (ok=False): {str(res.get('error', ''))[:90]}")
+            return
         check(False, f"{label} unexpectedly succeeded!")
     except urllib.error.HTTPError as err:
         body = err.read().decode("utf-8", errors="ignore")
@@ -73,11 +76,12 @@ def main() -> None:
         check((ROOT / rel).exists(), f"{rel} exists")
 
     # 2. Brand Purity & Zero-Backdoor Static Assertions
+    excluded_dirs = {".git", "node_modules", ".next", "out", "target", "pkg", "__pycache__"}
     stale_hits = []
     banned_brand = "margin" + "lab"
-    for ext in ("*.html", "*.js", "*.css", "*.py", "*.md", "*.webmanifest"):
+    for ext in ("*.html", "*.js", "*.ts", "*.tsx", "*.rs", "*.css", "*.py", "*.md", "*.webmanifest"):
         for p in ROOT.rglob(ext):
-            if ".git" in p.parts or p.name == "verify_project.py":
+            if not p.is_file() or any(part in excluded_dirs for part in p.parts) or p.name == "verify_project.py":
                 continue
             txt = p.read_text(encoding="utf-8", errors="ignore")
             if banned_brand in txt.lower():
@@ -90,11 +94,81 @@ def main() -> None:
         check('params.get("pro")' not in txt, f"{js_file.name} has no ?pro=1 bypass")
         check("SAKURAPI-PRO-2026" not in txt, f"{js_file.name} has no leaked master license")
 
+    web_src = ROOT / "web" / "src"
+    if web_src.exists():
+        for src_file in list(web_src.rglob("*.ts")) + list(web_src.rglob("*.tsx")):
+            txt = src_file.read_text(encoding="utf-8", errors="ignore")
+            rel_name = str(src_file.relative_to(ROOT))
+            check("VALID_LICENSES" not in txt, f"{rel_name} has no hardcoded VALID_LICENSES")
+            check('searchParams.get("pro")' not in txt and 'params.get("pro")' not in txt, f"{rel_name} has no ?pro=1 bypass")
+            check("SAKURAPI-PRO-2026" not in txt, f"{rel_name} has no leaked master license")
+            check('planTier = "pro"' not in txt and "planTier = 'pro'" not in txt, f"{rel_name} has no client-side planTier escalation")
+        sw_v5 = ROOT / "web" / "public" / "sw.js"
+        check(sw_v5.exists() and "sakurapi-os-" in sw_v5.read_text(encoding="utf-8"), "web/public/sw.js purges legacy sakurapi-os-* caches")
+        keys_ts = web_src / "lib" / "storage-keys.ts"
+        keys_txt = keys_ts.read_text(encoding="utf-8") if keys_ts.exists() else ""
+        for legacy_key in ("sakurapi_workspace_v4", "sakurapi_cloud_session_v4", "sakurapi_theme"):
+            check(legacy_key in keys_txt, f"storage-keys.ts preserves {legacy_key}")
+
+        # v5 Rust WASM + 10-Route Static Export Integrity
+        for rust_rel in (
+            "rust-core/Cargo.toml",
+            "rust-core/src/lib.rs",
+            "rust-core/src/types.rs",
+            "rust-core/src/categories.rs",
+            "rust-core/src/parser.rs",
+            "rust-core/src/payday.rs",
+            "rust-core/src/analytics.rs",
+            "rust-core/src/simulator.rs",
+        ):
+            check((ROOT / rust_rel).exists(), f"{rust_rel} exists")
+
+        out_dir = ROOT / "web" / "out"
+        if out_dir.exists():
+            for exp_rel in (
+                "index.html",
+                "fitur/index.html",
+                "simulator/index.html",
+                "harga/index.html",
+                "masuk/index.html",
+                "app/index.html",
+                "app/transaksi/index.html",
+                "app/amplop/index.html",
+                "app/tagihan/index.html",
+                "app/pengaturan/index.html",
+                "404.html",
+                "CNAME",
+                ".nojekyll",
+                "sw.js",
+                "akses-produk.html",
+                "app-suite.html",
+                "wasm/sakurapi_core_bg.wasm",
+            ):
+                check((out_dir / exp_rel).exists(), f"web/out/{exp_rel} exported")
+
     app_html = (ROOT / "app-suite.html").read_text(encoding="utf-8")
-    for marker in ['id="quickParseForm"', 'id="burnRateSvg"', 'id="donutSvg"', 'id="cloudAuthDialog"', 'manifest.webmanifest']:
+    for marker in ['id="quickParseForm"', 'id="burnRateSvg"', 'id="donutSvg"', 'id="cloudAuthDialog"', 'id="authOtpCode"', 'id="btnSendRegisterOtp"', 'manifest.webmanifest']:
         check(marker in app_html, f"app-suite.html contains {marker}")
 
-    # 3. Negative Security Checks (Zero-Trust Paywall & Anti-PII Leak)
+    portal_html = (ROOT / "akses-produk.html").read_text(encoding="utf-8")
+    for marker in ['id="portalOtpCode"', 'id="portalSendOtpBtn"']:
+        check(marker in portal_html, f"akses-produk.html contains {marker}")
+
+    check((ROOT / "supabase" / "functions" / "lynk-webhook" / "index.ts").exists(), "supabase/functions/lynk-webhook/index.ts exists")
+    check((ROOT / "supabase" / "functions" / "send-otp" / "index.ts").exists(), "supabase/functions/send-otp/index.ts exists")
+    check(not (ROOT / "supabase" / "functions" / "mayar-webhook" / "index.ts").exists(), "legacy mayar-webhook removed locally")
+
+    # 3. Negative Security Checks (Zero-Trust Paywall, OTP Guard & Anti-PII Leak)
+    expect_rpc_error(
+        "fin_prepare_email_otp",
+        {"p_email": "anon_probe@sakurapi.test", "p_purpose": "claim"},
+        "Anonymous fin_prepare_email_otp (service_role only)",
+    )
+    expect_rpc_error(
+        "fin_claim_mayar_access",
+        {"p_email": f"preclaim_probe_{os.getpid()}@sakurapi.test", "p_password": "TestPassword123!"},
+        "First-time fin_claim_mayar_access without 6-digit OTP",
+    )
     expect_rpc_error(
         "fin_register_account",
         {
@@ -104,7 +178,7 @@ def main() -> None:
             "p_license_code": "SAKURAPI-PRO-2026",
             "p_initial_workspace": {},
         },
-        "Revoked master code SAKURAPI-PRO-2026",
+        "Revoked master code SAKURAPI-PRO-2026 / missing OTP",
     )
     expect_rpc_error(
         "fin_check_mayar_purchase",
@@ -117,116 +191,226 @@ def main() -> None:
         "Anonymous fin_get_deliverable (protected bonus kit)",
     )
 
-    # 4. Positive E2E Webhook -> Claim -> Cloud Sync -> Protected Download Verification
-    env_local = load_env_local()
-    wh_url = env_local.get("MAYAR_WEBHOOK_URL")
-    test_email = f"e2e_verify_{os.getpid()}@sakurapi.test"
-    test_tx_id = f"e2e_tx_{os.getpid()}"
+    # 4. Full Phase 1 + Phase 2 Zero-Trust E2E Suite (OTP, Anti-Enumeration, Pre-Claim, Isolation, Cloud Sync & Deliverables)
+    mgmt_token = os.environ.get("SUPABASE_ACCESS_TOKEN")
+    pid = os.getpid()
+    test_email = f"e2e_verify_{pid}@example.invalid"
+    demo_email = f"demo_free_{pid}@example.invalid"
+    unpaid_email = f"unpaid_enum_{pid}@example.invalid"
+    brute_email = f"brute_otp_{pid}@example.invalid"
+    bad_lic_email = f"bad_lic_otp_{pid}@example.invalid"
+    thief_email = f"thief_otp_{pid}@example.invalid"
+    test_tx_id = f"e2e_lynk_tx_{pid}"
 
-    if wh_url:
-        wh_payload = {
-            "event": "payment.received",
-            "data": {
-                "id": test_tx_id,
-                "status": "SUCCESS",
-                "amount": 5000,
-                "customerEmail": test_email,
-                "customerName": "E2E Buyer",
-                "productName": "SakuRapi Cloud OS v4.0",
-            },
-        }
-        wh_req = urllib.request.Request(
-            wh_url,
-            data=json.dumps(wh_payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "SakuRapi-E2E/1.0"},
-            method="POST",
-        )
-        with urllib.request.urlopen(wh_req, timeout=20) as wh_resp:
-            wh_json = json.loads(wh_resp.read().decode("utf-8"))
-        check(wh_json.get("ok") is True and wh_json["result"]["licenseCode"].startswith("SR-"), "Live Mayar webhook minted unique SR-XXXX license")
-        minted_code = wh_json["result"]["licenseCode"]
-
-        # 4a. Negative Multi-Tenant & Tier Isolation Checks (Demo account cannot sync or steal buyer's SR-XXXX code)
-        demo_email = f"demo_free_{os.getpid()}@sakurapi.test"
-        demo_reg = call_rpc("fin_register_account", {
-            "p_email": demo_email,
-            "p_password": "TestPassword123!",
-            "p_full_name": "Free Demo User",
-            "p_license_code": None,
-            "p_initial_workspace": {"wallets": [{"id": "smuggled", "name": "Smuggled", "initialBalance": 999}]},
-        })
-        check(demo_reg.get("ok") is True and demo_reg["account"]["planTier"] == "demo", "Free demo account registration verified")
-        demo_token = demo_reg["token"]
-        demo_pull = call_rpc("fin_pull_workspace", {"p_token": demo_token})
-        check(demo_pull["workspace"]["wallets"] == [], "Free demo registration blocked initial_workspace cloud smuggling")
-        expect_rpc_error(
-            "fin_push_workspace",
-            {"p_token": demo_token, "p_workspace": {"wallets": [{"id": "w1", "name": "BCA"}]}},
-            "Free demo account calling fin_push_workspace (Pro-only Cloud Sync)",
-        )
-        expect_rpc_error(
-            "fin_activate_license",
-            {"p_token": demo_token, "p_license_code": minted_code},
-            "Cross-email SR-XXXX license sharing via fin_activate_license",
-        )
-        expect_rpc_error(
-            "fin_register_account",
-            {
-                "p_email": f"thief_{os.getpid()}@sakurapi.test",
-                "p_password": "TestPassword123!",
-                "p_full_name": "License Thief",
-                "p_license_code": minted_code,
-            },
-            "Cross-email SR-XXXX license sharing via fin_register_account",
-        )
-
-        claim = call_rpc("fin_claim_mayar_access", {
-            "p_email": test_email,
-            "p_password": "TestPassword123!",
-            "p_full_name": "E2E Buyer",
-        })
-        check(claim.get("ok") is True and claim["account"]["planTier"] == "pro", "Supabase fin_claim_mayar_access verified")
-        token = claim["token"]
-
-        push = call_rpc("fin_push_workspace", {
-            "p_token": token,
-            "p_workspace": {
-                "settings": {"monthlyIncome": 9500000, "paydayDay": 25, "safetyBuffer": 500000},
-                "wallets": [{"id": "w-bca", "name": "BCA Utama", "type": "Bank", "initialBalance": 5000000}],
-                "budgets": [{"categoryId": "makan", "limit": 1800000}],
-                "transactions": [
-                    {"id": "tx-e2e-1", "date": "2026-12-08", "type": "expense", "title": "Kopi Kenangan QRIS", "categoryId": "makan", "walletId": "w-bca", "amount": 24000},
-                    {"id": "tx-e2e-2", "date": "2026-12-08", "type": "expense", "title": "Bensin Pertamax", "categoryId": "transport", "walletId": "w-bca", "amount": 55000},
-                ],
-                "bills": [],
-                "goals": [],
-            },
-        })
-        check(push.get("ok") is True and push.get("syncVersion", 0) >= 2, "Supabase fin_push_workspace cloud sync verified")
-
-        login = call_rpc("fin_login_account", {"p_email": test_email, "p_password": "TestPassword123!"})
-        check(len(login["workspace"]["transactions"]) == 2 and login["workspace"]["settings"]["monthlyIncome"] == 9500000, "Supabase fin_login_account multi-device pull verified")
-
-        dl = call_rpc("fin_get_deliverable", {"p_token": token, "p_slug": "starter-zip"})
-        zip_bytes = base64.b64decode(dl["contentB64"])
-        with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
-            check("SakuRapi-Workbook-Tahunan-12Bulan.xlsx" in zf.namelist(), f"Authenticated fin_get_deliverable ZIP verified: {zf.namelist()}")
-
-        mgmt_token = os.environ.get("SUPABASE_ACCESS_TOKEN")
-        if mgmt_token:
-            cleanup_sql = (
-                f"DELETE FROM public.fin_accounts WHERE email IN ('{test_email}', '{demo_email}');"
-                f"DELETE FROM public.fin_payments WHERE mayar_tx_id = '{test_tx_id}';"
-                f"DELETE FROM public.fin_licenses WHERE mayar_tx_id = '{test_tx_id}';"
+    if mgmt_token:
+        def mgmt_req(path: str, method: str = "GET", body: dict | None = None):
+            req = urllib.request.Request(
+                f"https://api.supabase.com/v1/projects/qrrdfbdzcozjdaysfimi{path}",
+                data=json.dumps(body).encode("utf-8") if body is not None else None,
+                headers={
+                    "Authorization": f"Bearer {mgmt_token}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "SakuRapi-E2E/2.0",
+                },
+                method=method,
             )
-            clean_req = urllib.request.Request(
-                "https://api.supabase.com/v1/projects/qrrdfbdzcozjdaysfimi/database/query",
-                data=json.dumps({"query": cleanup_sql}).encode("utf-8"),
-                headers={"Authorization": f"Bearer {mgmt_token}", "Content-Type": "application/json", "User-Agent": "SakuRapi-E2E/1.0"},
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+
+        def call_service_rpc(fn: str, payload: dict, service_key: str) -> dict:
+            req = urllib.request.Request(
+                f"{SUPA_URL}/rest/v1/rpc/{fn}",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "apikey": service_key,
+                    "Authorization": f"Bearer {service_key}",
+                },
                 method="POST",
             )
-            urllib.request.urlopen(clean_req, timeout=15).read()
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+
+        def call_send_otp(email_addr: str, purpose: str):
+            req = urllib.request.Request(
+                f"{SUPA_URL}/functions/v1/send-otp",
+                data=json.dumps({"email": email_addr, "purpose": purpose}).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "Origin": "https://sakurapi.kimyekaardiansyah.my.id",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    return resp.status, json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as err:
+                return err.code, json.loads(err.read().decode("utf-8", errors="ignore") or "{}")
+
+        keys = mgmt_req("/api-keys")
+        service_key = next(k["api_key"] for k in keys if k.get("name") == "service_role")
+
+        try:
+            # 4a. Verify send-otp CORS, anti-enumeration (1st=200 & 2nd=429 cooldown even for non-buyer), zero OTP leakage
+            st_u1, d_u1 = call_send_otp(unpaid_email, "claim")
+            st_u2, d_u2 = call_send_otp(unpaid_email, "claim")
+            check(
+                st_u1 == 200 and d_u1.get("ok") is True and "otpCode" not in d_u1 and d_u1.get("expiresMinutes") == 10,
+                "send-otp returns generic 200 without leaking OTP code",
+            )
+            check(
+                st_u2 == 429 and d_u2.get("cooldown") is True,
+                "send-otp enforces 45s cooldown even on ineligible email (zero 2-call enumeration oracle)",
+            )
+
+            # 4b. Seed paid Lynk.id purchase via service_role RPC
+            seeded = call_service_rpc(
+                "fin_record_mayar_payment",
+                {
+                    "p_tx_id": test_tx_id,
+                    "p_email": test_email,
+                    "p_name": "E2E Buyer",
+                    "p_mobile": "",
+                    "p_product_name": "SakuRapi Cloud OS Pro",
+                    "p_amount": 5000,
+                    "p_event": "payment.received",
+                    "p_raw_payload": {"e2e": True},
+                },
+                service_key,
+            )
+            check(seeded.get("ok") is True and str(seeded.get("licenseCode", "")).startswith("SR-"), "fin_record_mayar_payment minted 48-bit SR-XXXX license")
+            minted_code = seeded["licenseCode"]
+
+            # 4c. Pre-claim takeover & wrong-OTP checks on paid buyer
+            empty_claim = call_rpc("fin_claim_mayar_access", {"p_email": test_email, "p_password": "AttackerPassword123!"})
+            check(empty_claim.get("ok") is False and empty_claim.get("requireOtp") is True, "Pre-claim takeover without OTP blocked")
+            bad_otp_claim = call_rpc("fin_claim_mayar_access", {"p_email": test_email, "p_password": "AttackerPassword123!", "p_otp_code": "000000"})
+            check(bad_otp_claim.get("ok") is False, "Pre-claim takeover with wrong OTP blocked")
+
+            # 4d. Valid OTP proves revoked SAKURAPI-PRO-2026 & cross-email SR-XXXX theft are truly rejected AFTER OTP check
+            bad_lic_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": bad_lic_email, "p_purpose": "register", "p_ip": ""}, service_key)["otpCode"]
+            expect_rpc_error(
+                "fin_register_account",
+                {
+                    "p_email": bad_lic_email,
+                    "p_password": "TestPassword123!",
+                    "p_full_name": "Bad Lic Post-OTP",
+                    "p_license_code": "SAKURAPI-PRO-2026",
+                    "p_initial_workspace": {},
+                    "p_otp_code": bad_lic_otp,
+                },
+                "Revoked master code SAKURAPI-PRO-2026 rejected AFTER valid OTP",
+            )
+
+            thief_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": thief_email, "p_purpose": "register", "p_ip": ""}, service_key)["otpCode"]
+            expect_rpc_error(
+                "fin_register_account",
+                {
+                    "p_email": thief_email,
+                    "p_password": "TestPassword123!",
+                    "p_full_name": "License Thief",
+                    "p_license_code": minted_code,
+                    "p_otp_code": thief_otp,
+                },
+                "Cross-email SR-XXXX license sharing via fin_register_account AFTER valid OTP",
+            )
+
+            # 4e. Free Demo account registration (with valid OTP) + multi-tenant/tier isolation
+            demo_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": demo_email, "p_purpose": "register", "p_ip": ""}, service_key)["otpCode"]
+            demo_reg = call_rpc("fin_register_account", {
+                "p_email": demo_email,
+                "p_password": "TestPassword123!",
+                "p_full_name": "Free Demo User",
+                "p_license_code": None,
+                "p_initial_workspace": {"wallets": [{"id": "smuggled", "name": "Smuggled", "initialBalance": 999}]},
+                "p_otp_code": demo_otp,
+            })
+            check(demo_reg.get("ok") is True and demo_reg["account"]["planTier"] == "demo", "Free demo account registration with valid OTP verified")
+            demo_token = demo_reg["token"]
+            demo_pull = call_rpc("fin_pull_workspace", {"p_token": demo_token})
+            check(demo_pull["workspace"]["wallets"] == [], "Free demo registration blocked initial_workspace cloud smuggling")
+            expect_rpc_error(
+                "fin_push_workspace",
+                {"p_token": demo_token, "p_workspace": {"wallets": [{"id": "w1", "name": "BCA"}]}},
+                "Free demo account calling fin_push_workspace (Pro-only Cloud Sync)",
+            )
+            expect_rpc_error(
+                "fin_activate_license",
+                {"p_token": demo_token, "p_license_code": minted_code},
+                "Cross-email SR-XXXX license sharing via fin_activate_license",
+            )
+
+            # 4f. Valid OTP unlocks first-time pre-claim, single-use replay rejected, returning owner works password-only
+            claim_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": test_email, "p_purpose": "claim", "p_ip": ""}, service_key)["otpCode"]
+            claim = call_rpc("fin_claim_mayar_access", {
+                "p_email": test_email,
+                "p_password": "TestPassword123!",
+                "p_full_name": "E2E Buyer",
+                "p_otp_code": claim_otp,
+            })
+            check(claim.get("ok") is True and claim.get("createdNew") is True and claim["account"]["planTier"] == "pro" and bool(claim["account"].get("proExpiresAt")), "First-time fin_claim_mayar_access with valid OTP verified")
+            token = claim["token"]
+
+            replay = call_rpc("fin_register_account", {"p_email": test_email, "p_password": "TestPassword123!", "p_full_name": "Replay", "p_otp_code": claim_otp})
+            check(replay.get("ok") is False, "Consumed OTP replay rejected")
+
+            returning = call_rpc("fin_claim_mayar_access", {"p_email": test_email, "p_password": "TestPassword123!"})
+            check(returning.get("ok") is True and returning.get("createdNew") is False, "Returning owner password-only claim verified")
+
+            # 4g. 5x wrong OTP triggers lockout & exhausts OTP
+            brute_otp = call_service_rpc("fin_prepare_email_otp", {"p_email": brute_email, "p_purpose": "register", "p_ip": ""}, service_key)["otpCode"]
+            wrong_code = "000001" if brute_otp != "000001" else "000002"
+            for _ in range(5):
+                r_miss = call_rpc("fin_register_account", {"p_email": brute_email, "p_password": "TestPassword123!", "p_full_name": "Brute", "p_otp_code": wrong_code})
+                check(r_miss.get("ok") is False, "Brute OTP attempt rejected")
+            expect_rpc_error(
+                "fin_register_account",
+                {"p_email": brute_email, "p_password": "TestPassword123!", "p_full_name": "Brute", "p_otp_code": brute_otp},
+                "6th OTP attempt locked out after 5 wrong guesses",
+            )
+
+            # 4h. Cloud Sync + Multi-Device Pull + Protected Deliverable ZIP + Logout Revocation
+            push = call_rpc("fin_push_workspace", {
+                "p_token": token,
+                "p_workspace": {
+                    "settings": {"monthlyIncome": 9500000, "paydayDay": 25, "safetyBuffer": 500000},
+                    "wallets": [{"id": "w-bca", "name": "BCA Utama", "type": "Bank", "initialBalance": 5000000}],
+                    "budgets": [{"categoryId": "makan", "limit": 1800000}],
+                    "transactions": [
+                        {"id": "tx-e2e-1", "date": "2026-12-08", "type": "expense", "title": "Kopi Kenangan QRIS", "categoryId": "makan", "walletId": "w-bca", "amount": 24000},
+                        {"id": "tx-e2e-2", "date": "2026-12-08", "type": "expense", "title": "Bensin Pertamax", "categoryId": "transport", "walletId": "w-bca", "amount": 55000},
+                    ],
+                    "bills": [],
+                    "goals": [],
+                },
+            })
+            check(push.get("ok") is True and push.get("syncVersion", 0) >= 2, "Supabase fin_push_workspace cloud sync verified")
+
+            login = call_rpc("fin_login_account", {"p_email": test_email, "p_password": "TestPassword123!"})
+            check(len(login["workspace"]["transactions"]) == 2 and login["workspace"]["settings"]["monthlyIncome"] == 9500000, "Supabase fin_login_account multi-device pull verified")
+
+            dl = call_rpc("fin_get_deliverable", {"p_token": token, "p_slug": "starter-zip"})
+            zip_bytes = base64.b64decode(dl["contentB64"])
+            with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
+                check("SakuRapi-Workbook-Tahunan-12Bulan.xlsx" in zf.namelist(), f"Authenticated fin_get_deliverable ZIP verified: {zf.namelist()}")
+
+            call_rpc("fin_logout_session", {"p_token": token})
+            expect_rpc_error("fin_pull_workspace", {"p_token": token}, "Revoked session rejected after fin_logout_session")
+        finally:
+            all_emails = ",".join(f"'{e}'" for e in (test_email, demo_email, unpaid_email, brute_email, bad_lic_email, thief_email))
+            cleanup_sql = (
+                f"DELETE FROM public.fin_sessions WHERE account_id IN (SELECT id FROM public.fin_accounts WHERE lower(email) IN ({all_emails}));"
+                f"DELETE FROM public.fin_workspaces WHERE account_id IN (SELECT id FROM public.fin_accounts WHERE lower(email) IN ({all_emails}));"
+                f"DELETE FROM public.fin_accounts WHERE lower(email) IN ({all_emails});"
+                f"DELETE FROM public.fin_payments WHERE mayar_tx_id = '{test_tx_id}';"
+                f"DELETE FROM public.fin_licenses WHERE mayar_tx_id = '{test_tx_id}';"
+                f"DELETE FROM public.fin_email_otps WHERE lower(email) IN ({all_emails});"
+                f"DELETE FROM public.fin_rate_limits WHERE bucket_key LIKE '%{pid}%' OR bucket_key LIKE 'otp_ip:%';"
+            )
+            mgmt_req("/database/query", method="POST", body={"query": cleanup_sql})
             print("[PASS] Cleaned up temporary Supabase E2E test rows")
+    else:
+        print("[SKIP] SUPABASE_ACCESS_TOKEN not set; skipped live service-role E2E block")
 
     # 5. Local Deliverables & Academic Report Artifacts
     xlsx_path = ROOT / "product-deliverables" / "SakuRapi-Workbook-Tahunan-12Bulan.xlsx"

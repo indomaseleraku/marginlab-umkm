@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mengalihkan ke Portal Klaim Akses SakuRapi...</title>
+  <meta http-equiv="refresh" content="1;url=/masuk/?tab=klaim">
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var email = params.get("email") || params.get("customerEmail") || "";
+      var next = new URLSearchParams();
+      next.set("tab", "klaim");
+      if (email) next.set("email", email.trim());
+      window.location.replace("/masuk/?" + next.toString());
+    })();
+  </script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:40px;background:#F3F7FC;color:#0F172A;">
+  <p>Mengalihkan ke portal verifikasi pembayaran Lynk.id SakuRapi... <a href="/masuk/?tab=klaim">Klik di sini jika tidak otomatis berpindah.</a></p>
+</body>
+</html>

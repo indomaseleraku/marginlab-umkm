@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mengalihkan ke Aplikasi SakuRapi...</title>
+  <meta http-equiv="refresh" content="1;url=/app/">
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var auth = params.get("auth");
+      var mode = params.get("mode");
+      if (auth === "login" || auth === "register") {
+        var nextAuth = new URLSearchParams();
+        nextAuth.set("tab", auth === "register" ? "daftar" : "masuk");
+        window.location.replace("/masuk/?" + nextAuth.toString());
+        return;
+      }
+      var next = new URLSearchParams();
+      if (mode) next.set("mode", mode);
+      var qs = next.toString();
+      window.location.replace("/app/" + (qs ? "?" + qs : ""));
+    })();
+  </script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:40px;background:#F3F7FC;color:#0F172A;">
+  <p>Membuka SakuRapi Cloud OS... <a href="/app/">Klik di sini jika tidak otomatis berpindah.</a></p>
+</body>
+</html>

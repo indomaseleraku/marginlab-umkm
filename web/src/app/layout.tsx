@@ -1,0 +1,63 @@
+import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { ThemeProvider } from "@/lib/theme";
+import { WorkspaceProvider } from "@/lib/workspace-store";
+import { MotionRoot } from "@/components/motion/motion-root";
+import { ToastRegion } from "@/components/ui/toast-region";
+import "./globals.css";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "SakuRapi Cloud OS — Pengatur Pengeluaran Bulanan & Safe-to-Spend",
+  description:
+    "Tahu batas jajan aman hari ini sampai tanggal gajian. Bertenaga mesin hitung Rust WebAssembly, amplop 50/30/20, dan sinkronisasi Cloud Rp 9.900/bulan.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/icon.svg",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F3F7FC" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090B" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("sakurapi_theme");var m=t==="dark"?"dark":"light";document.documentElement.dataset.theme=m;if(m==="dark")document.documentElement.classList.add("dark");}catch(e){}})();`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id" data-theme="light" suppressHydrationWarning className={`${jakarta.variable} ${jetbrains.variable}`}>
+      <head>
+        <meta name="color-scheme" content="light" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="font-sans antialiased min-h-screen">
+        <MotionRoot>
+          <ThemeProvider>
+            <WorkspaceProvider>
+              {children}
+              <ToastRegion />
+            </WorkspaceProvider>
+          </ThemeProvider>
+        </MotionRoot>
+      </body>
+    </html>
+  );
+}
