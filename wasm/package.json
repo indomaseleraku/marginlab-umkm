@@ -1,0 +1,16 @@
+{
+  "name": "sakurapi-core",
+  "type": "module",
+  "description": "Deterministic Rust WebAssembly financial engine for SakuRapi Cloud OS",
+  "version": "5.0.0",
+  "files": [
+    "sakurapi_core_bg.wasm",
+    "sakurapi_core.js",
+    "sakurapi_core.d.ts"
+  ],
+  "main": "sakurapi_core.js",
+  "types": "sakurapi_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

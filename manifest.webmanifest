@@ -1,0 +1,38 @@
+{
+  "id": "/app/",
+  "name": "SakuRapi",
+  "short_name": "SakuRapi",
+  "description": "Aplikasi pengatur pengeluaran bulanan, batas aman jajan harian, amplop 50/30/20, dan sinkronisasi Cloud.",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F3F7FC",
+  "theme_color": "#0D9488",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
