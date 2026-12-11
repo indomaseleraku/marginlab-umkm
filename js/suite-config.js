@@ -152,11 +152,38 @@
     }
   };
 
+  const requestEmailOtp = async (email, purpose = "register") => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/send-otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({ email, purpose }),
+        signal: controller.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.ok === false) {
+        const err = new Error(data?.error || data?.message || `Gagal mengirim OTP (${res.status})`);
+        err.retryAfterSec = Number(data?.retryAfterSec || 0);
+        throw err;
+      }
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   window.SAKURAPI_CONFIG = {
     SUPABASE_URL,
     CATEGORIES,
     buildSeedWorkspace,
     parseSmartInput,
-    callRpc
+    callRpc,
+    requestEmailOtp
   };
 })();

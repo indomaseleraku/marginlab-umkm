@@ -21,7 +21,35 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data?.ok === false) {
-        throw new Error(data?.error || data?.message || data?.error_description || `Gangguan server (${res.status})`);
+        const err = new Error(data?.error || data?.message || data?.error_description || `Gangguan server (${res.status})`);
+        err.requireOtp = Boolean(data?.requireOtp);
+        throw err;
+      }
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const requestEmailOtp = async (email, purpose = "claim") => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/send-otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({ email, purpose }),
+        signal: controller.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.ok === false) {
+        const err = new Error(data?.error || data?.message || `Gagal mengirim OTP (${res.status})`);
+        err.retryAfterSec = Number(data?.retryAfterSec || 0);
+        throw err;
       }
       return data;
     } finally {
@@ -113,13 +141,66 @@
 
     const claimForm = document.getElementById("portalClaimForm");
     const claimBtn = document.getElementById("portalClaimBtn");
+    const sendOtpBtn = document.getElementById("portalSendOtpBtn");
+    const otpInput = document.getElementById("portalOtpCode");
     const statusEl = document.getElementById("portalGateStatus");
+    let otpTimerId = null;
+
+    const startOtpCooldown = (seconds) => {
+      if (!sendOtpBtn) return;
+      if (otpTimerId) clearInterval(otpTimerId);
+      let remaining = Math.max(1, Math.round(seconds));
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = `Kirim ulang (${remaining}d)`;
+      otpTimerId = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(otpTimerId);
+          otpTimerId = null;
+          sendOtpBtn.disabled = false;
+          sendOtpBtn.textContent = "Kirim Kode OTP";
+        } else {
+          sendOtpBtn.textContent = `Kirim ulang (${remaining}d)`;
+        }
+      }, 1000);
+    };
+
+    otpInput?.addEventListener("input", () => {
+      otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
+    });
+
+    sendOtpBtn?.addEventListener("click", async () => {
+      const email = (document.getElementById("portalEmail")?.value || "").trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        if (statusEl) statusEl.textContent = "Masukkan alamat email checkout Lynk.id yang valid sebelum meminta kode OTP.";
+        document.getElementById("portalEmail")?.focus();
+        return;
+      }
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = "Mengirim OTP...";
+      if (statusEl) statusEl.textContent = "Mengirim kode OTP 6 digit ke email Anda melalui server resmi SakuRapi...";
+      try {
+        const res = await requestEmailOtp(email, "claim");
+        if (statusEl) statusEl.textContent = res.message || "Kode OTP 6 digit telah dikirim. Cek Inbox atau folder Spam.";
+        startOtpCooldown(45);
+        otpInput?.focus();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || "Gagal mengirim kode OTP.";
+        if (err.retryAfterSec > 0) {
+          startOtpCooldown(err.retryAfterSec);
+        } else {
+          sendOtpBtn.disabled = false;
+          sendOtpBtn.textContent = "Kirim Kode OTP";
+        }
+      }
+    });
 
     claimForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = (document.getElementById("portalEmail")?.value || "").trim().toLowerCase();
       const fullName = (document.getElementById("portalFullName")?.value || "").trim();
       const password = document.getElementById("portalPassword")?.value || "";
+      const otpCode = (otpInput?.value || "").replace(/\D/g, "").slice(0, 6);
 
       if (!email || !email.includes("@")) {
         if (statusEl) statusEl.textContent = "Masukkan alamat email checkout Lynk.id yang valid.";
@@ -127,6 +208,11 @@
       }
       if (password.length < 6) {
         if (statusEl) statusEl.textContent = "Kata sandi minimal 6 karakter.";
+        return;
+      }
+      if (otpCode && otpCode.length !== 6) {
+        if (statusEl) statusEl.textContent = "Kode OTP harus tepat 6 digit angka (atau kosongkan jika akun sudah terdaftar).";
+        otpInput?.focus();
         return;
       }
 
@@ -141,7 +227,8 @@
         const res = await callRpc("fin_claim_mayar_access", {
           p_email: email,
           p_password: password,
-          p_full_name: fullName || null
+          p_full_name: fullName || null,
+          p_otp_code: otpCode || null
         });
         if (res?.ok && res.token && res.account?.planTier === "pro") {
           const sess = { token: res.token, account: res.account };
@@ -158,6 +245,7 @@
         }
       } catch (err) {
         if (statusEl) statusEl.textContent = err.message || "Gagal memverifikasi pembayaran Lynk.id.";
+        if (err.requireOtp) otpInput?.focus();
       } finally {
         if (claimBtn) {
           claimBtn.disabled = false;

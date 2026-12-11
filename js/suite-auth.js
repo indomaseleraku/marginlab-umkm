@@ -30,7 +30,10 @@
     document.getElementById("tabAuthLogin")?.setAttribute("aria-pressed", String(!isReg));
     document.getElementById("tabAuthRegister")?.setAttribute("aria-pressed", String(isReg));
     document.getElementById("authNameWrap").hidden = !isReg;
+    document.getElementById("authOtpWrap").hidden = !isReg;
     document.getElementById("authLicenseWrap").hidden = !isReg;
+    const otpInput = document.getElementById("authOtpCode");
+    if (otpInput) otpInput.required = isReg;
     document.getElementById("authSubmitBtn").textContent = isReg
       ? "Buat Akun Cloud & Simpan Data"
       : "Masuk & Muat Data Cloud";
@@ -113,6 +116,60 @@
     document.getElementById("tabAuthLogin")?.addEventListener("click", () => switchAuthTab("login"));
     document.getElementById("tabAuthRegister")?.addEventListener("click", () => switchAuthTab("register"));
 
+    const authOtpInput = document.getElementById("authOtpCode");
+    const btnSendRegOtp = document.getElementById("btnSendRegisterOtp");
+    const authOtpStatus = document.getElementById("authOtpStatus");
+    let regOtpTimerId = null;
+
+    const startRegOtpCooldown = (seconds) => {
+      if (!btnSendRegOtp) return;
+      if (regOtpTimerId) clearInterval(regOtpTimerId);
+      let remaining = Math.max(1, Math.round(seconds));
+      btnSendRegOtp.disabled = true;
+      btnSendRegOtp.textContent = `Ulang (${remaining}d)`;
+      regOtpTimerId = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(regOtpTimerId);
+          regOtpTimerId = null;
+          btnSendRegOtp.disabled = false;
+          btnSendRegOtp.textContent = "Kirim Kode OTP";
+        } else {
+          btnSendRegOtp.textContent = `Ulang (${remaining}d)`;
+        }
+      }, 1000);
+    };
+
+    authOtpInput?.addEventListener("input", () => {
+      authOtpInput.value = authOtpInput.value.replace(/\D/g, "").slice(0, 6);
+    });
+
+    btnSendRegOtp?.addEventListener("click", async () => {
+      const email = document.getElementById("authEmail")?.value.trim().toLowerCase() || "";
+      if (!email || !email.includes("@")) {
+        if (authOtpStatus) authOtpStatus.textContent = "Masukkan alamat email yang valid terlebih dahulu.";
+        document.getElementById("authEmail")?.focus();
+        return;
+      }
+      btnSendRegOtp.disabled = true;
+      btnSendRegOtp.textContent = "Mengirim...";
+      if (authOtpStatus) authOtpStatus.textContent = "Mengirim kode OTP 6 digit ke email Anda...";
+      try {
+        const res = await cfg.requestEmailOtp(email, "register");
+        if (authOtpStatus) authOtpStatus.textContent = res.message || "Kode OTP 6 digit telah dikirim. Cek Inbox atau Spam.";
+        startRegOtpCooldown(45);
+        authOtpInput?.focus();
+      } catch (err) {
+        if (authOtpStatus) authOtpStatus.textContent = err.message || "Gagal mengirim kode OTP.";
+        if (err.retryAfterSec > 0) {
+          startRegOtpCooldown(err.retryAfterSec);
+        } else {
+          btnSendRegOtp.disabled = false;
+          btnSendRegOtp.textContent = "Kirim Kode OTP";
+        }
+      }
+    });
+
     document.getElementById("cloudAuthForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("authSubmitBtn");
@@ -120,6 +177,13 @@
       const password = document.getElementById("authPassword").value;
       const fullName = document.getElementById("authFullName").value.trim() || email.split("@")[0];
       const licenseCode = document.getElementById("authLicenseCode").value.trim().toUpperCase();
+      const otpCode = (authOtpInput?.value || "").replace(/\D/g, "").slice(0, 6);
+
+      if (authMode === "register" && otpCode.length !== 6) {
+        st.showToast("Masukkan kode OTP 6 digit dari email Anda. Klik Kirim Kode OTP terlebih dahulu.");
+        authOtpInput?.focus();
+        return;
+      }
 
       btn.disabled = true;
       const origText = btn.textContent;
@@ -132,7 +196,8 @@
             p_password: password,
             p_full_name: fullName,
             p_license_code: licenseCode || null,
-            p_initial_workspace: st.getWorkspace()
+            p_initial_workspace: st.getWorkspace(),
+            p_otp_code: otpCode
           });
           st.setCloudSession({ token: res.token, account: res.account });
           st.showToast(
@@ -304,19 +369,21 @@
           const s = String(v ?? "").trim().slice(0, max);
           return s || fallback;
         };
-        const sanitized = {
-          settings: {
-            monthlyIncome: st.clamp(parsed.settings?.monthlyIncome ?? cur.settings.monthlyIncome, 100000, 1e10),
-            paydayDay: Math.round(st.clamp(parsed.settings?.paydayDay ?? cur.settings.paydayDay, 1, 28)),
-            safetyBuffer: st.clamp(parsed.settings?.safetyBuffer ?? cur.settings.safetyBuffer, 0, 1e10)
-          },
-          wallets: parsed.wallets.slice(0, 50).map((w, i) => ({
+          const wallets = parsed.wallets.slice(0, 50).map((w, i) => ({
             id: safeStr(w?.id, 48, `w-${i + 1}`),
             name: safeStr(w?.name, 64, "Dompet"),
             type: ["Bank", "E-Wallet", "Tabungan", "Tunai"].includes(w?.type) ? w.type : "Bank",
             initialBalance: Math.round(st.clamp(w?.initialBalance ?? 0, -1e11, 1e11)),
             aliases: Array.isArray(w?.aliases) ? w.aliases.slice(0, 8).map((a) => safeStr(a, 24)).filter(Boolean) : []
-          })),
+          }));
+          const defaultWalletId = wallets[0]?.id || "";
+          const sanitized = {
+          settings: {
+            monthlyIncome: st.clamp(parsed.settings?.monthlyIncome ?? cur.settings.monthlyIncome, 100000, 1e10),
+            paydayDay: Math.round(st.clamp(parsed.settings?.paydayDay ?? cur.settings.paydayDay, 1, 28)),
+            safetyBuffer: st.clamp(parsed.settings?.safetyBuffer ?? cur.settings.safetyBuffer, 0, 1e10)
+          },
+          wallets,
           budgets: (Array.isArray(parsed.budgets) ? parsed.budgets : []).slice(0, 50).map((b) => ({
             categoryId: safeStr(b?.categoryId, 32, "makan"),
             limit: Math.round(st.clamp(b?.limit ?? 0, 0, 1e10))
@@ -327,7 +394,7 @@
             type: ["expense", "income", "transfer"].includes(t?.type) ? t.type : "expense",
             title: safeStr(t?.title, 140, "Transaksi"),
             categoryId: safeStr(t?.categoryId, 32, "makan"),
-            walletId: safeStr(t?.walletId, 48, ""),
+            walletId: safeStr(t?.walletId, 48, defaultWalletId),
             toWalletId: t?.toWalletId ? safeStr(t.toWalletId, 48) : undefined,
             amount: Math.round(st.clamp(t?.amount ?? 0, 0, 1e11))
           })),
@@ -337,7 +404,7 @@
             amount: Math.round(st.clamp(b?.amount ?? 0, 0, 1e10)),
             dueDay: Math.round(st.clamp(b?.dueDay ?? 1, 1, 28)),
             categoryId: safeStr(b?.categoryId, 32, "hunian"),
-            walletId: safeStr(b?.walletId, 48, ""),
+            walletId: safeStr(b?.walletId, 48, defaultWalletId),
             isDebt: Boolean(b?.isDebt),
             paidCycle: safeStr(b?.paidCycle, 16, "")
           })),
