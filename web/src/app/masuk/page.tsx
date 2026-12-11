@@ -27,6 +27,7 @@ import {
   triggerBase64Download,
   type CloudAccount,
 } from "@/lib/supabase-rpc";
+import { buildEmptyWorkspace } from "@/lib/seed-workspace";
 import type { WorkspaceData } from "@/lib/rust-engine";
 
 type AuthTab = "masuk" | "klaim";
@@ -123,7 +124,10 @@ function MasukSplitInner() {
         if (res.workspace && Array.isArray(res.workspace.wallets) && res.workspace.wallets.length > 0) {
           replaceWorkspace(
             {
-              settings: res.workspace.settings?.monthlyIncome ? res.workspace.settings : workspace.settings,
+              settings:
+                typeof res.workspace.settings?.monthlyIncome === "number"
+                  ? res.workspace.settings
+                  : workspace.settings,
               wallets: res.workspace.wallets,
               budgets: res.workspace.budgets || [],
               transactions: res.workspace.transactions || [],
@@ -132,6 +136,8 @@ function MasukSplitInner() {
             },
             true
           );
+        } else {
+          replaceWorkspace(buildEmptyWorkspace(), true);
         }
         showToast(`Selamat datang kembali, ${res.account.fullName}!`);
         router.push("/app/");

@@ -25,8 +25,17 @@ export const metadata: Metadata = {
   description:
     "Tahu batas jajan aman hari ini sampai tanggal gajian. Catat pengeluaran secepat chat, atur amplop 50/30/20, dan sinkron otomatis di HP & laptop.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "SakuRapi",
+    statusBarStyle: "default",
+  },
   icons: {
-    icon: "/icon.svg",
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 

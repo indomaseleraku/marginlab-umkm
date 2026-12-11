@@ -1,4 +1,4 @@
-import { buildSeedWorkspace } from "./seed-workspace";
+import { buildEmptyWorkspace } from "./seed-workspace";
 import { STORAGE_KEYS } from "./storage-keys";
 import type { WorkspaceData } from "./rust-engine";
 import { SupabaseRpcError, type CloudSession } from "./supabase-rpc";
@@ -12,7 +12,7 @@ export function readStoredWorkspace(): WorkspaceData {
   } catch {
     // ignore corrupt storage
   }
-  return buildSeedWorkspace();
+  return buildEmptyWorkspace();
 }
 
 export function saveStoredWorkspace(next: WorkspaceData): void {
@@ -20,6 +20,14 @@ export function saveStoredWorkspace(next: WorkspaceData): void {
     localStorage.setItem(STORAGE_KEYS.WORKSPACE, JSON.stringify(next));
   } catch {
     // ignore storage quota
+  }
+}
+
+export function clearStoredWorkspace(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.WORKSPACE);
+  } catch {
+    // ignore storage error
   }
 }
 

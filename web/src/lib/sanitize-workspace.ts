@@ -131,7 +131,7 @@ export function sanitizeImportedWorkspace(
 
   return {
     settings: {
-      monthlyIncome: clampNum(rawSettings.monthlyIncome, 100_000, 10_000_000_000, fallbackSettings.monthlyIncome),
+      monthlyIncome: clampNum(rawSettings.monthlyIncome, 0, 10_000_000_000, fallbackSettings.monthlyIncome),
       paydayDay: clampNum(rawSettings.paydayDay, 1, 28, fallbackSettings.paydayDay),
       safetyBuffer: clampNum(rawSettings.safetyBuffer, 0, 10_000_000_000, fallbackSettings.safetyBuffer),
     },

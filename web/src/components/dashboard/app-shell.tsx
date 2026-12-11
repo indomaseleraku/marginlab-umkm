@@ -19,6 +19,7 @@ import {
   Settings,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { PwaInstallButton } from "@/components/ui/pwa-install-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { PageTransition } from "@/components/motion/page-transition";
 import { QuickAddSheet } from "./quick-add-sheet";
@@ -217,6 +218,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
 
+          <PwaInstallButton className="w-full" />
+
           <div className="flex items-center justify-between gap-2">
             <ThemeToggle />
             <Link
@@ -256,6 +259,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               Web
             </Link>
+            <PwaInstallButton compact className="lg:hidden" />
             <ThemeToggle compact className="lg:hidden" />
             <motion.button
               type="button"

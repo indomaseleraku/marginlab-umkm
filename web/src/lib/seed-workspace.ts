@@ -1,6 +1,29 @@
 import { getLocalIsoDaysAgo } from "./local-date";
 import type { WorkspaceData } from "./rust-engine";
 
+export function buildEmptyWorkspace(): WorkspaceData {
+  return {
+    settings: {
+      monthlyIncome: 0,
+      paydayDay: 25,
+      safetyBuffer: 0,
+    },
+    wallets: [
+      {
+        id: "w-utama",
+        name: "Dompet Utama",
+        type: "Bank",
+        initialBalance: 0,
+        aliases: ["utama", "bank", "bca", "qris", "tunai"],
+      },
+    ],
+    budgets: [],
+    transactions: [],
+    bills: [],
+    goals: [],
+  };
+}
+
 export function buildSeedWorkspace(): WorkspaceData {
   return {
     settings: {

@@ -47,6 +47,7 @@ export interface CloudAccount {
   fullName: string;
   planTier: "demo" | "pro" | string;
   licenseCode?: string | null;
+  proExpiresAt?: string | null;
 }
 
 export interface CloudSession {

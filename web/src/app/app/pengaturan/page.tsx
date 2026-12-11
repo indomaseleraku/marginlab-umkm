@@ -14,6 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace-store";
+import { PwaInstallButton } from "@/components/ui/pwa-install-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { formatRp } from "@/lib/format";
 import { getLocalIsoDate } from "@/lib/local-date";
@@ -37,9 +38,22 @@ export default function PengaturanPage() {
     pullFromCloud,
     setCloudSession,
     replaceWorkspace,
+    clearToEmpty,
     resetToSeed,
     showToast,
   } = useWorkspace();
+
+  const formattedExpiry = (() => {
+    const raw = cloudSession?.account.proExpiresAt;
+    if (!raw) return null;
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return null;
+    return new Intl.DateTimeFormat("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(d);
+  })();
 
   const [income, setIncome] = useState(String(workspace.settings.monthlyIncome));
   const [payday, setPayday] = useState(String(workspace.settings.paydayDay));
@@ -64,7 +78,7 @@ export default function PengaturanPage() {
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
     updateSettings({
-      monthlyIncome: Math.max(100_000, Math.round(Number(income) || 8_500_000)),
+      monthlyIncome: Math.max(0, Math.round(Number(income) || 0)),
       paydayDay: Math.min(28, Math.max(1, Math.round(Number(payday) || 25))),
       safetyBuffer: Math.max(0, Math.round(Number(buffer) || 0)),
     });
@@ -202,7 +216,7 @@ export default function PengaturanPage() {
             <span className="font-semibold text-[var(--ink-secondary)]">Gaji Bulanan (Rp)</span>
             <input
               type="number"
-              min={100000}
+              min={0}
               value={income}
               onChange={(e) => setIncome(e.target.value)}
               className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-sm text-[var(--ink-primary)]"
@@ -321,7 +335,13 @@ export default function PengaturanPage() {
         {cloudSession && (
           <div className="space-y-3">
             <p className="text-xs text-[var(--ink-secondary)]">
-              Masuk sebagai <strong className="text-[var(--ink-primary)]">{cloudSession.account.fullName}</strong> ({cloudSession.account.email}).
+              Masuk sebagai <strong className="text-[var(--ink-primary)]">{cloudSession.account.fullName}</strong> ({cloudSession.account.email})
+              {formattedExpiry ? (
+                <>
+                  {" "}· Masa aktif Pro s/d <strong className="text-[var(--ink-primary)]">{formattedExpiry}</strong>
+                </>
+              ) : null}
+              .
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -464,13 +484,30 @@ export default function PengaturanPage() {
             <Printer className="h-3.5 w-3.5 text-[var(--accent)]" />
             Cetak Rapor
           </button>
+          <PwaInstallButton />
           <button
             type="button"
-            onClick={resetToSeed}
-            className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 cursor-pointer"
+            onClick={() => {
+              if (window.confirm("Kosongkan seluruh dompet, transaksi, tagihan, dan target ke Rp 0? Perubahan akan ikut tersinkron ke Cloud.")) {
+                clearToEmpty();
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Kosongkan Data
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm("Ganti seluruh data saat ini dengan data contoh bulanan?")) {
+                resetToSeed();
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink-secondary)] cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset Contoh
+            Muat Data Contoh
           </button>
         </div>
       </section>

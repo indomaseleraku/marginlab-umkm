@@ -86,11 +86,7 @@ pub fn compute_workspace_analytics_core(ws: &Workspace, today_iso: &str) -> Work
         .values()
         .copied()
         .fold(0i64, i64::saturating_add);
-    let base_income = if ws.settings.monthly_income > 0 {
-        ws.settings.monthly_income
-    } else {
-        8_500_000
-    };
+    let base_income = ws.settings.monthly_income.max(0);
     let effective_income = base_income.max(cycle_income);
 
     let mut unpaid_bills_total: i64 = 0;
@@ -331,5 +327,33 @@ mod tests {
         let a_pos = compute_workspace_analytics_core(&ws_pos, "2026-12-10");
         assert_eq!(a_pos.total_liquid_balance, i64::MAX);
         assert!(a_pos.safe_daily >= 0);
+    }
+
+    #[test]
+    fn empty_zero_workspace_shows_all_zeros() {
+        let ws = Workspace {
+            settings: WorkspaceSettings {
+                monthly_income: 0,
+                payday_day: 25,
+                safety_buffer: 0,
+            },
+            wallets: vec![Wallet {
+                id: "w-utama".into(),
+                name: "Dompet Utama".into(),
+                wallet_type: "Bank".into(),
+                initial_balance: 0,
+                aliases: vec![],
+            }],
+            budgets: vec![],
+            transactions: vec![],
+            bills: vec![],
+            goals: vec![],
+        };
+        let a = compute_workspace_analytics_core(&ws, "2026-12-11");
+        assert_eq!(a.total_liquid_balance, 0);
+        assert_eq!(a.effective_income, 0);
+        assert_eq!(a.safe_daily, 0);
+        assert_eq!(a.savings_rate, 0.0);
+        assert_eq!(a.dsr_pct, 0.0);
     }
 }

@@ -21,9 +21,10 @@ import {
   type WorkspaceData,
   type WorkspaceSettings,
 } from "./rust-engine";
-import { buildSeedWorkspace } from "./seed-workspace";
+import { buildEmptyWorkspace, buildSeedWorkspace } from "./seed-workspace";
 import { callSupabaseRpc, type CloudAccount, type CloudSession } from "./supabase-rpc";
 import {
+  clearStoredWorkspace,
   isSessionExpiredError,
   readStoredSession,
   readStoredWorkspace,
@@ -61,6 +62,7 @@ interface WorkspaceContextValue {
   addWallet: (wallet: Omit<Wallet, "id">) => void;
   deleteWallet: (walletId: string) => void;
   replaceWorkspace: (next: WorkspaceData, skipCloud?: boolean) => void;
+  clearToEmpty: () => void;
   resetToSeed: () => void;
 }
 
@@ -69,7 +71,7 @@ const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [engine, setEngine] = useState<RustEngineApi | null>(null);
   const [engineError, setEngineError] = useState<string | null>(null);
-  const [workspace, setWorkspace] = useState<WorkspaceData>(() => buildSeedWorkspace());
+  const [workspace, setWorkspace] = useState<WorkspaceData>(() => buildEmptyWorkspace());
   const [hydrated, setHydrated] = useState(false);
   const [cloudSession, setCloudSessionState] = useState<CloudSession | null>(null);
   const [authState, setAuthState] = useState<AuthState>("checking");
@@ -104,6 +106,16 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     saveStoredSession(nextSess);
     setAuthState(validPro ? "pro" : "locked");
     setSyncStatus(validPro ? "synced" : "local");
+    if (!validPro) {
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+      const empty = buildEmptyWorkspace();
+      latestWsRef.current = empty;
+      setWorkspace(empty);
+      clearStoredWorkspace();
+    }
   }, []);
 
   const pushToCloud = useCallback(
@@ -162,7 +174,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         if (res?.workspace && Array.isArray(res.workspace.wallets) && res.workspace.wallets.length > 0) {
           const cur = latestWsRef.current;
           const merged: WorkspaceData = {
-            settings: res.workspace.settings?.monthlyIncome ? res.workspace.settings : cur.settings,
+            settings:
+              typeof res.workspace.settings?.monthlyIncome === "number"
+                ? res.workspace.settings
+                : cur.settings,
             wallets: res.workspace.wallets,
             budgets: res.workspace.budgets || [],
             transactions: res.workspace.transactions || [],
@@ -172,6 +187,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           latestWsRef.current = merged;
           setWorkspace(merged);
           saveStoredWorkspace(merged);
+        } else {
+          const empty = buildEmptyWorkspace();
+          latestWsRef.current = empty;
+          setWorkspace(empty);
+          saveStoredWorkspace(empty);
         }
 
         if (res?.account?.planTier === "pro") {
@@ -224,6 +244,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       pullFromCloud(true);
     } else {
       if (localSess) saveStoredSession(null);
+      clearStoredWorkspace();
+      const empty = buildEmptyWorkspace();
+      latestWsRef.current = empty;
+      setWorkspace(empty);
       setCloudSessionState(null);
       latestSessRef.current = null;
       setAuthState("locked");
@@ -397,9 +421,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     [mutateWorkspace]
   );
 
+  const clearToEmpty = useCallback(() => {
+    mutateWorkspace(() => buildEmptyWorkspace());
+    showToast("Seluruh data dikosongkan. Mulai bersih dari Rp 0.");
+  }, [mutateWorkspace, showToast]);
+
   const resetToSeed = useCallback(() => {
     mutateWorkspace(() => buildSeedWorkspace());
-    showToast("Data contoh bulanan direset ke kondisi awal.");
+    showToast("Data contoh bulanan dimuat.");
   }, [mutateWorkspace, showToast]);
 
   const value = useMemo<WorkspaceContextValue>(
@@ -407,13 +436,13 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       engine, engineError, workspace, analytics, cloudSession, authState, isPro, syncStatus, toastMessage,
       showToast, setCloudSession, pushToCloud, pullFromCloud, addTransaction, deleteTransaction,
       updateBudgetLimit, markBillPaid, addBill, deleteBill, addGoal, contributeGoal, deleteGoal,
-      updateSettings, addWallet, deleteWallet, replaceWorkspace, resetToSeed,
+      updateSettings, addWallet, deleteWallet, replaceWorkspace, clearToEmpty, resetToSeed,
     }),
     [
       engine, engineError, workspace, analytics, cloudSession, authState, isPro, syncStatus, toastMessage,
       showToast, setCloudSession, pushToCloud, pullFromCloud, addTransaction, deleteTransaction,
       updateBudgetLimit, markBillPaid, addBill, deleteBill, addGoal, contributeGoal, deleteGoal,
-      updateSettings, addWallet, deleteWallet, replaceWorkspace, resetToSeed,
+      updateSettings, addWallet, deleteWallet, replaceWorkspace, clearToEmpty, resetToSeed,
     ]
   );
 
