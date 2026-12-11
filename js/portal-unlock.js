@@ -95,11 +95,11 @@
         saveSession(refreshed);
         showUnlocked(refreshed);
       } else {
-        showGate("Akun Anda saat ini masih berstatus Demo. Selesaikan pembayaran Mayar lalu verifikasi email di atas.");
+        showGate("Akun Anda saat ini masih berstatus Demo. Selesaikan pembayaran Lynk.id lalu verifikasi email di atas.");
       }
     } catch {
       saveSession(null);
-      showGate("Sesi sebelumnya berakhir. Silakan verifikasi ulang dengan email checkout Mayar dan kata sandi Anda.");
+      showGate("Sesi sebelumnya berakhir. Silakan verifikasi ulang dengan email checkout Lynk.id dan kata sandi Anda.");
     }
   };
 
@@ -122,7 +122,7 @@
       const password = document.getElementById("portalPassword")?.value || "";
 
       if (!email || !email.includes("@")) {
-        if (statusEl) statusEl.textContent = "Masukkan alamat email checkout Mayar yang valid.";
+        if (statusEl) statusEl.textContent = "Masukkan alamat email checkout Lynk.id yang valid.";
         return;
       }
       if (password.length < 6) {
@@ -133,9 +133,9 @@
       const origText = claimBtn?.textContent || "";
       if (claimBtn) {
         claimBtn.disabled = true;
-        claimBtn.textContent = "Memverifikasi pembayaran Mayar di Cloud...";
+        claimBtn.textContent = "Memverifikasi pembayaran Lynk.id di Cloud...";
       }
-      if (statusEl) statusEl.textContent = "Memeriksa catatan pembayaran lunas Mayar.id di database Supabase...";
+      if (statusEl) statusEl.textContent = "Memeriksa catatan pembayaran lunas Lynk.id di database Supabase...";
 
       try {
         const res = await callRpc("fin_claim_mayar_access", {
@@ -154,10 +154,10 @@
               : `Selamat datang kembali, ${res.account.fullName}! Lisensi Pro terverifikasi.`;
           }
         } else {
-          if (statusEl) statusEl.textContent = "Pembayaran lunas Mayar belum ditemukan untuk email ini.";
+          if (statusEl) statusEl.textContent = "Pembayaran lunas Lynk.id belum ditemukan untuk email ini.";
         }
       } catch (err) {
-        if (statusEl) statusEl.textContent = err.message || "Gagal memverifikasi pembayaran Mayar.";
+        if (statusEl) statusEl.textContent = err.message || "Gagal memverifikasi pembayaran Lynk.id.";
       } finally {
         if (claimBtn) {
           claimBtn.disabled = false;

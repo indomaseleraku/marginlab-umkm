@@ -137,7 +137,7 @@
           st.setCloudSession({ token: res.token, account: res.account });
           st.showToast(
             res.autoUnlockedByMayar
-              ? `Pembayaran Mayar terdeteksi otomatis! Akun Pro (${res.account.licenseCode}) aktif.`
+              ? `Pembayaran Lynk.id terdeteksi otomatis! Akun Pro (${res.account.licenseCode}) aktif.`
               : res.account.planTier === "pro"
                 ? `Akun Cloud Pro ${res.account.email} aktif & tersinkron!`
                 : `Akun ${res.account.email} terdaftar. Aktifkan Lisensi Pro untuk sinkronisasi Cloud lintas perangkat.`
@@ -184,7 +184,7 @@
     });
 
     document.getElementById("btnOpenLicense")?.addEventListener("click", () => {
-      st.openPaywall("Masukkan Kode Lisensi Pro dari Portal Member Mayar untuk membuka seluruh fitur & Cloud Sync.");
+      st.openPaywall("Masukkan Kode Lisensi Pro dari Portal Member Lynk.id untuk membuka seluruh fitur & Cloud Sync.");
     });
 
     const requireCloudAccountForUpgrade = (prefillEmail = "") => {
@@ -194,7 +194,7 @@
       const authEmail = document.getElementById("authEmail");
       if (prefillEmail && authEmail) authEmail.value = prefillEmail;
       if (cloudDlg && !cloudDlg.open) cloudDlg.showModal();
-      st.showToast("Masuk atau buat akun Cloud dengan email Mayar Anda terlebih dahulu agar lisensi Pro terkunci aman.");
+      st.showToast("Masuk atau buat akun Cloud dengan email Lynk.id Anda terlebih dahulu agar lisensi Pro terkunci aman.");
     };
 
     document.getElementById("mayarVerifyForm")?.addEventListener("submit", async (e) => {
@@ -203,7 +203,7 @@
       const btn = document.getElementById("btnVerifyMayarEmail");
       const email = (emailInput?.value || "").trim().toLowerCase();
       if (!email || !email.includes("@")) {
-        st.showToast("Masukkan alamat email checkout Mayar yang valid.");
+        st.showToast("Masukkan alamat email checkout Lynk.id yang valid.");
         return;
       }
       const sess = st.getCloudSession();
@@ -212,12 +212,12 @@
         return;
       }
       if (email !== String(sess.account?.email || "").toLowerCase()) {
-        st.showToast(`Email input berbeda dari akun yang sedang login (${sess.account.email}). Masuk dengan email checkout Mayar tersebut.`);
+        st.showToast(`Email input berbeda dari akun yang sedang login (${sess.account.email}). Masuk dengan email checkout Lynk.id tersebut.`);
         return;
       }
       const orig = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "Memeriksa transaksi Mayar di Supabase...";
+      btn.textContent = "Memeriksa transaksi Lynk.id di Supabase...";
       try {
         const res = await cfg.callRpc("fin_check_mayar_purchase", {
           p_email: sess.account.email,
@@ -226,12 +226,12 @@
         if (res?.paid && res.licenseCode) {
           st.setPro(res.licenseCode);
           document.getElementById("paywallDialog")?.close();
-          st.showToast(`Pembayaran Mayar terkonfirmasi! Lisensi unik ${res.licenseCode} aktif.`);
+          st.showToast(`Pembayaran Lynk.id terkonfirmasi! Lisensi unik ${res.licenseCode} aktif.`);
         } else {
           st.showToast(res?.message || "Transaksi lunas belum tercatat untuk email akun ini.");
         }
       } catch (err) {
-        st.showToast(err.message || "Gagal memeriksa transaksi Mayar.");
+        st.showToast(err.message || "Gagal memeriksa transaksi Lynk.id.");
       } finally {
         btn.disabled = false;
         btn.textContent = orig;
@@ -259,7 +259,7 @@
         document.getElementById("paywallDialog")?.close();
         st.showToast("Paket Pro Bulanan berhasil diverifikasi & diaktifkan!");
       } catch (err) {
-        st.showToast(err.message || "Kode lisensi tidak dikenali. Periksa kode unik dari pembayaran Mayar.");
+        st.showToast(err.message || "Kode lisensi tidak dikenali. Periksa kode unik dari pembayaran Lynk.id.");
       }
     });
 

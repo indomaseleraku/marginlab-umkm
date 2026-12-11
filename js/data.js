@@ -5,7 +5,7 @@ window.SAKURAPI_DATA = {
     anchorPrice: 19000,
     promoPrice: 5000,
     savingPercent: 74,
-    defaultMayarUrl: "https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-bulanan",
+    defaultCheckoutUrl: "https://lynk.id/arkyma/dndwpkgmnmnq/checkout",
     bundleFilename: "SakuRapi-Bonus-Kit-v4.zip"
   },
   calculatorPresets: [
@@ -86,7 +86,7 @@ window.SAKURAPI_DATA = {
     {
       aspect: "Skema Biaya Akses",
       manual: "Aplikasi budgeting premium menarik langganan Rp 59.000 - Rp 99.000/bulan.",
-      sakurapi: "Hanya Rp 5.000 / bulan untuk akses Cloud Pro lengkap via Mayar.id.",
+      sakurapi: "Hanya Rp 5.000 / bulan untuk akses Cloud Pro lengkap via Lynk.id.",
       impact: "Cuma seharga segelas es teh per bulan, hemat ratusan ribu tiap tahun."
     }
   ],
@@ -196,7 +196,7 @@ window.SAKURAPI_DATA = {
       avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=85"
     },
     {
-      quote: "Tadinya langganan aplikasi budgeting Rp 65 ribu tiap bulan. Pindah ke SakuRapi cuma Rp 5.000 per bulan via QRIS Mayar, bisa sinkron HP-laptop dan pantau limit PayLater suami-istri.",
+      quote: "Tadinya langganan aplikasi budgeting Rp 65 ribu tiap bulan. Pindah ke SakuRapi cuma Rp 5.000 per bulan via QRIS Lynk.id, bisa sinkron HP-laptop dan pantau limit PayLater suami-istri.",
       author: "Clarissa & Dimas",
       business: "Pasangan Muda, Surabaya",
       impact: "Hemat Rp 700 Rb/thn",
@@ -222,7 +222,7 @@ window.SAKURAPI_DATA = {
     },
     {
       q: "Bagaimana cara mengakses aplikasi dan kode lisensi setelah bayar?",
-      a: "Begitu pembayaran QRIS, Virtual Account, atau E-Wallet terkonfirmasi otomatis oleh Mayar.id, Anda langsung diarahkan ke Portal Member yang mengaktifkan kode Lisensi Pro Anda secara instan untuk mendaftar akun Cloud Sync."
+      a: "Begitu pembayaran QRIS, Virtual Account, atau E-Wallet terkonfirmasi otomatis oleh Lynk.id, Anda langsung mendapat akses ke Portal Member yang mengaktifkan kode Lisensi Pro Anda secara instan untuk mendaftar akun Cloud Sync."
     },
     {
       q: "Apakah bisa dipakai di HP Android, iPhone (iOS), dan Laptop sekaligus?",

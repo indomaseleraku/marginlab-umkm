@@ -1,5 +1,5 @@
 (() => {
-  const MAYAR_KEY = "sakurapi_mayar_url_v2";
+  const CHECKOUT_KEY = "sakurapi_lynk_url_v1";
   const currencyFmt = new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
@@ -20,34 +20,34 @@
     toastTimer = setTimeout(() => toast.classList.remove("visible"), 3400);
   };
 
-  const isTrustedMayarUrl = (raw) => {
+  const isTrustedCheckoutUrl = (raw) => {
     try {
       const u = new URL(raw);
-      return u.protocol === "https:" && /(^|\.)(myr\.id|mayar\.id)$/i.test(u.hostname);
+      return u.protocol === "https:" && /(^|\.)(lynk\.id|lynkid\.com)$/i.test(u.hostname);
     } catch {
       return false;
     }
   };
 
-  const resolveMayarUrl = () => {
+  const resolveCheckoutUrl = () => {
     const params = new URLSearchParams(window.location.search);
-    const queryUrl = params.get("mayar");
-    if (queryUrl && isTrustedMayarUrl(queryUrl)) {
-      try { localStorage.setItem(MAYAR_KEY, queryUrl); } catch { /* ignore */ }
+    const queryUrl = (params.get("lynk") || "").trim();
+    if (queryUrl && isTrustedCheckoutUrl(queryUrl)) {
+      try { localStorage.setItem(CHECKOUT_KEY, queryUrl); } catch { /* ignore */ }
       return queryUrl;
     }
     try {
-      const saved = localStorage.getItem(MAYAR_KEY);
-      if (saved && isTrustedMayarUrl(saved)) return saved;
+      const saved = localStorage.getItem(CHECKOUT_KEY);
+      if (saved && isTrustedCheckoutUrl(saved)) return saved;
     } catch { /* ignore */ }
-    return window.SAKURAPI_DATA.product.defaultMayarUrl;
+    return window.SAKURAPI_DATA.product.defaultCheckoutUrl;
   };
 
-  const syncMayarLinks = (url) => {
-    document.querySelectorAll("[data-mayar-link]").forEach((anchor) => {
+  const syncCheckoutLinks = (url) => {
+    document.querySelectorAll("[data-checkout-link]").forEach((anchor) => {
       anchor.setAttribute("href", url);
     });
-    const urlDisplay = document.getElementById("activeMayarUrlText");
+    const urlDisplay = document.getElementById("activeCheckoutUrlText");
     if (urlDisplay) urlDisplay.textContent = url;
   };
 
@@ -326,11 +326,11 @@
     attachImageFallbacks();
     initHeroTabs();
 
-    syncMayarLinks(resolveMayarUrl());
+    syncCheckoutLinks(resolveCheckoutUrl());
 
     const previewDialog = document.getElementById("previewDialog");
     const checkoutDialog = document.getElementById("checkoutDialog");
-    const configDialog = document.getElementById("configMayarDialog");
+    const configDialog = document.getElementById("configCheckoutDialog");
     [previewDialog, checkoutDialog, configDialog].forEach(setupDialog);
 
     document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
@@ -353,24 +353,24 @@
           return;
         }
         const email = document.getElementById("buyerEmail").value.trim();
-        const target = resolveMayarUrl();
+        const target = resolveCheckoutUrl();
         const finalUrl = target.includes("?")
           ? `${target}&email=${encodeURIComponent(email)}`
           : `${target}?email=${encodeURIComponent(email)}`;
-        showToast(`Mengarahkan ke checkout resmi Mayar.id (${currencyFmt.format(window.SAKURAPI_DATA.product.promoPrice)}/bln)...`);
-        window.open(finalUrl, "_blank", "noopener");
+        showToast(`Mengarahkan ke checkout resmi Lynk.id (${currencyFmt.format(window.SAKURAPI_DATA.product.promoPrice)}/bln)...`);
+        window.open(finalUrl, "_blank", "noopener,noreferrer");
         closeTopLayer(checkoutDialog);
       });
     }
 
-    const openConfigBtn = document.getElementById("openConfigMayar");
-    const configForm = document.getElementById("configMayarForm");
-    const configInput = document.getElementById("mayarUrlInput");
+    const openConfigBtn = document.getElementById("openConfigCheckout");
+    const configForm = document.getElementById("configCheckoutForm");
+    const configInput = document.getElementById("checkoutUrlInput");
     setupAccessibleValidation(configForm);
 
     if (openConfigBtn && configDialog && configInput) {
       openConfigBtn.addEventListener("click", () => {
-        configInput.value = resolveMayarUrl();
+        configInput.value = resolveCheckoutUrl();
         configDialog.showModal();
       });
     }
@@ -378,17 +378,20 @@
     if (configForm && configInput) {
       configForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        if (!configForm.checkValidity()) return;
+        if (!configForm.checkValidity()) {
+          configForm.querySelector(":invalid")?.focus();
+          return;
+        }
         const cleanUrl = configInput.value.trim();
-        if (!isTrustedMayarUrl(cleanUrl)) {
+        if (!isTrustedCheckoutUrl(cleanUrl)) {
           configInput.setAttribute("aria-invalid", "true");
           configInput.focus();
           return;
         }
-        try { localStorage.setItem(MAYAR_KEY, cleanUrl); } catch { /* ignore */ }
-        syncMayarLinks(cleanUrl);
+        try { localStorage.setItem(CHECKOUT_KEY, cleanUrl); } catch { /* ignore */ }
+        syncCheckoutLinks(cleanUrl);
         closeTopLayer(configDialog);
-        showToast("Tautan Checkout Mayar.id berhasil diperbarui.");
+        showToast("Tautan Checkout Lynk.id berhasil diperbarui.");
       });
     }
 

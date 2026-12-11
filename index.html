@@ -99,7 +99,7 @@
             </div>
             <div class="trust-item">
               <strong>Aktif Otomatis</strong>
-              <span>QRIS, VA &amp; E-Wallet via Mayar</span>
+              <span>QRIS, VA &amp; E-Wallet via Lynk.id</span>
             </div>
           </div>
         </div>
@@ -211,14 +211,14 @@
           <article class="step-card reveal-on-scroll">
             <span class="step-num">01</span>
             <h3>Checkout Rp 5.000 / Bulan</h3>
-            <p>Masukkan alamat email aktif lalu bayar lewat QRIS, Virtual Account, GoPay, OVO, atau DANA di gerbang resmi Mayar.id dengan biaya super ringan Rp 5.000/bulan.</p>
+            <p>Masukkan alamat email aktif lalu bayar lewat QRIS, Virtual Account, GoPay, OVO, atau DANA di gerbang resmi Lynk.id dengan biaya super ringan Rp 5.000/bulan.</p>
             <span class="step-note">Hemat 74% dari harga normal (Rp 19rb/bln) • &gt;90% lebih hemat vs app luar</span>
           </article>
 
           <article class="step-card reveal-on-scroll">
             <span class="step-num">02</span>
             <h3>Akun Cloud Pro Aktif Otomatis</h3>
-            <p>Webhook Mayar langsung mencatat pelunasan ke server Supabase dan menerbitkan kode lisensi unik yang terikat otomatis ke email checkout Anda.</p>
+            <p>Webhook Lynk.id langsung mencatat pelunasan ke server Supabase dan menerbitkan kode lisensi unik yang terikat otomatis ke email checkout Anda.</p>
             <span class="step-note">Verifikasi otomatis &lt; 2 detik • Zero tunggu admin</span>
           </article>
 
@@ -413,7 +413,7 @@
       </div>
     </section>
 
-    <!-- 4. Penawaran Harga & Skema Pembayaran Mayar (Obsidian Contrast Zone) -->
+    <!-- 4. Penawaran Harga & Skema Pembayaran Lynk.id (Obsidian Contrast Zone) -->
     <section id="harga" class="section zone-dark">
       <div class="container">
         <div class="section-head">
@@ -430,7 +430,7 @@
               <span class="price-main">Rp 5.000<span style="font-size:1rem; font-weight:600; color:var(--muted);"> / bln</span></span>
               <span class="price-anchor">Rp 19.000 / bln</span>
             </div>
-            <p class="hint" style="margin-bottom:1.25rem;">Aktivasi akun Cloud instan 24/7 via Webhook Mayar. Bebas berhenti kapan saja.</p>
+            <p class="hint" style="margin-bottom:1.25rem;">Aktivasi akun Cloud instan 24/7 via Webhook Lynk.id. Bebas berhenti kapan saja.</p>
 
             <ul class="list-clean" style="margin-bottom:1.25rem;">
               <li>
@@ -447,15 +447,15 @@
               </li>
             </ul>
 
-            <div class="hint">Metode Pembayaran Otomatis via Mayar.id:</div>
+            <div class="hint">Metode Pembayaran Otomatis via Lynk.id:</div>
             <div id="paymentPills" class="payment-pills"></div>
 
             <div class="cta-stack">
               <button type="button" class="btn btn-primary btn-lg btn-block" data-open-checkout>
                 Aktifkan Langganan Pro — Rp 5.000 / Bulan
               </button>
-              <a href="https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-bulanan" target="_blank" rel="noopener" class="btn btn-secondary btn-block" data-mayar-link>
-                Checkout Langsung via Gerbang Mayar.id
+              <a href="https://lynk.id/arkyma/dndwpkgmnmnq/checkout" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-block" data-checkout-link>
+                Checkout Langsung via Gerbang Lynk.id
               </a>
             </div>
           </div>
@@ -475,7 +475,7 @@
       <div class="footer-actions">
         <a href="app-suite.html?mode=demo" class="mono">Coba Web App</a>
         <a href="#harga" class="mono">Harga Pro Bulanan</a>
-        <button type="button" id="openConfigMayar">Konfigurasi Tautan Mayar</button>
+        <button type="button" id="openConfigCheckout">Konfigurasi Tautan Lynk.id</button>
       </div>
     </div>
   </footer>
@@ -496,10 +496,10 @@
     </div>
   </dialog>
 
-  <!-- Dialog 2: Pre-Checkout Mayar -->
+  <!-- Dialog 2: Pre-Checkout Lynk.id -->
   <dialog id="checkoutDialog" closedby="any" aria-labelledby="checkoutTitle">
     <div class="dialog-head">
-      <h3 id="checkoutTitle">Aktivasi Langganan Pro via Mayar.id</h3>
+      <h3 id="checkoutTitle">Aktivasi Langganan Pro via Lynk.id</h3>
       <button type="button" class="dialog-close" data-close-dialog aria-label="Tutup dialog checkout">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -511,7 +511,7 @@
       </div>
       <div class="field">
         <label for="buyerEmail">Email Aktivasi Akun Cloud &amp; Bukti Pembelian</label>
-        <span id="buyer-email-hint" class="hint">Kode lisensi Pro &amp; portal akses langsung terbuka otomatis begitu pembayaran selesai.</span>
+        <span id="buyer-email-hint" class="hint">Gunakan email yang sama di halaman checkout Lynk.id agar lisensi Pro langsung aktif otomatis.</span>
         <input type="email" id="buyerEmail" name="email" required autocomplete="email" placeholder="nama@emailanda.com" aria-describedby="buyer-email-hint" data-error="buyer-email-error">
         <div id="buyer-email-error" class="error-msg">
           <svg role="img" aria-label="Error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -519,30 +519,30 @@
         </div>
       </div>
       <button type="submit" class="btn btn-primary btn-lg btn-block">
-        Lanjut Pembayaran QRIS / VA di Mayar.id
+        Lanjut Pembayaran QRIS / VA di Lynk.id
       </button>
       <div class="hint" style="text-align:center;">
-        Checkout resmi: <span id="activeMayarUrlText" class="mono"></span>
+        Checkout resmi: <span id="activeCheckoutUrlText" class="mono"></span>
       </div>
     </form>
   </dialog>
 
-  <!-- Dialog 3: Konfigurasi Tautan Mayar -->
-  <dialog id="configMayarDialog" closedby="any" aria-labelledby="configTitle">
+  <!-- Dialog 3: Konfigurasi Tautan Lynk.id -->
+  <dialog id="configCheckoutDialog" closedby="any" aria-labelledby="configTitle">
     <div class="dialog-head">
-      <h3 id="configTitle">Tautan Checkout Mayar.id</h3>
+      <h3 id="configTitle">Tautan Checkout Lynk.id</h3>
       <button type="button" class="dialog-close" data-close-dialog aria-label="Tutup konfigurasi">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <form id="configMayarForm" class="dialog-body" novalidate>
+    <form id="configCheckoutForm" class="dialog-body" novalidate>
       <div class="field">
-        <label for="mayarUrlInput">URL Produk / Checkout Link Mayar</label>
-        <span id="mayar-url-hint" class="hint">Contoh: https://warung-koh-kim.myr.id/pl/sakurapi-cloud-os-pro-bulanan</span>
-        <input type="url" id="mayarUrlInput" required placeholder="https://..." aria-describedby="mayar-url-hint" data-error="mayar-url-error">
-        <div id="mayar-url-error" class="error-msg">
+        <label for="checkoutUrlInput">URL Produk / Checkout Link Lynk.id</label>
+        <span id="checkout-url-hint" class="hint">Contoh: https://lynk.id/arkyma/dndwpkgmnmnq/checkout</span>
+        <input type="url" id="checkoutUrlInput" required placeholder="https://lynk.id/..." aria-describedby="checkout-url-hint" data-error="checkout-url-error">
+        <div id="checkout-url-error" class="error-msg">
           <svg role="img" aria-label="Error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>Masukkan URL lengkap yang diawali https://</span>
+          <span>Masukkan URL resmi Lynk.id yang diawali https://</span>
         </div>
       </div>
       <button type="submit" class="btn btn-primary btn-block">Simpan Tautan Checkout</button>
