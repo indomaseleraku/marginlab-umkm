@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Plus, Sparkles, X } from "lucide-react";
+import { CategoryBadge } from "./category-badge";
 import { useWorkspace } from "@/lib/workspace-store";
 import { getLocalIsoDate } from "@/lib/local-date";
 import { formatRp } from "@/lib/format";
@@ -132,10 +133,15 @@ export function QuickAddSheet({ open, onClose }: QuickAddSheetProps) {
               <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/70 p-3 text-xs">
                 {parsed ? (
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span className="font-bold text-[var(--ink-primary)]">{parsed.title}</span>
-                      <div className="text-[11px] text-[var(--ink-secondary)]">
-                        {parsed.categoryName} · {parsed.walletName}
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CategoryBadge categoryId={parsed.categoryId} size="sm" />
+                      <div className="min-w-0">
+                        <span className="block truncate font-bold text-[var(--ink-primary)]">
+                          {parsed.title}
+                        </span>
+                        <div className="truncate text-[11px] text-[var(--ink-secondary)]">
+                          {parsed.categoryName} · {parsed.walletName}
+                        </div>
                       </div>
                     </div>
                     <span

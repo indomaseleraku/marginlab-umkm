@@ -122,6 +122,63 @@ body {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
+/* App Workspace (/app/*) Elevated Fintech Studio Utilities */
+.app-hero-emerald {
+  background: linear-gradient(135deg, #042F2E 0%, #064E3B 52%, #0F766E 100%);
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  box-shadow:
+    0 20px 44px rgba(4, 47, 46, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="dark"] .app-hero-emerald {
+  background: linear-gradient(135deg, #042F2E 0%, #064E3B 46%, #0D3D38 100%);
+  border-color: rgba(45, 212, 191, 0.34);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.app-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.app-card:hover {
+  border-color: rgba(13, 148, 136, 0.32);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+}
+
+[data-theme="dark"] .app-card {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+}
+
+[data-theme="dark"] .app-card:hover {
+  border-color: rgba(45, 212, 191, 0.30);
+}
+
+.app-region-contain {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+@supports not (content-visibility: auto) {
+  .app-region-contain {
+    contain: layout style paint;
+  }
+}
+
+.app-scroll-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
