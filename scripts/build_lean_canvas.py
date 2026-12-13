@@ -18,43 +18,43 @@ LEAN_BLOCKS = {
         "items": [
             "- Gaji habis sebelum tanggal tua akibat bocor halus (kopi, ongkir, belanja impulsif) tanpa batas jajan harian.",
             "- Tanggal gajian tgl 25/28 tidak cocok dengan aplikasi/Excel kalender tgl 1-30.",
-            "- Tagihan PayLater & langganan menumpuk melewati batas sehat 30% gaji.",
+            "- Tagihan PayLater & cicilan menumpuk melewati batas sehat 20-30% gaji.",
         ],
         "sub_title": "EXISTING ALTERNATIVES",
         "sub_items": [
             "- File Excel manual (ribet dibuka di HP).",
             "- Catatan Notes/WA tanpa analitik.",
-            "- Aplikasi budgeting berlangganan Rp 59-99 rb/bln.",
+            "- Aplikasi budgeting asing Rp 75-150 rb/bln.",
         ],
     },
     "solution": {
         "num": "4",
         "title": "SOLUTION",
         "items": [
-            "- SakuRapi Cloud OS v4.0 (Web App + Installable PWA HP/Laptop) dengan Supabase Cloud Sync.",
-            "- Quick-Parse Bahasa Indonesia 3 detik ('Kopi 24rb qris') + Radar Safe-to-Spend siklus gajian.",
-            "- Amplop 50/30/20, Pengawal DSR PayLater <=30%, plus Bonus Workbook 6-Sheet (.xlsx) & Playbook (.pdf).",
+            "- SakuRapi Pro (Web App Modern Fintech Studio + Installable PWA HP/Laptop) dengan Cloud Sync.",
+            "- Catat Cepat 1 baris Bahasa Indonesia ('kopi 28rb qris') + Batas Aman Harian sesuai siklus gajian.",
+            "- Amplop 50/30/20 + Bagi Otomatis, Penjaga Tagihan & DSR PayLater, serta Bonus Workbook 12 Bulan (.xlsx).",
         ],
     },
     "key_metrics": {
         "num": "8",
         "title": "KEY METRICS",
         "items": [
-            "- Landing Page Conversion Rate (target 4%-8%).",
-            "- Demo App -> Mayar Checkout Click Rate.",
-            "- Webhook Auto-Activation Rate (< 2 detik ke Supabase).",
-            "- Net Revenue & Jumlah Lisensi Pro Aktif di Mayar.",
+            "- Landing Page & Simulator Conversion Rate (target 4%-8%).",
+            "- Checkout Completion Rate di Lynk.id (QRIS, E-Wallet, VA).",
+            "- Webhook Auto-Activation Rate (< 2 detik via lynk-webhook).",
+            "- Jumlah Pelanggan Pro Aktif & Retensi Perpanjangan Bulanan.",
         ],
     },
     "uvp": {
         "num": "3",
         "title": "UNIQUE VALUE PROPOSITION",
         "items": [
-            "Catat pengeluaran dalam 3 detik, kunci batas aman jajan harian sesuai tanggal gajian, dan sinkron lintas HP-laptop — cukup sekali bayar Rp 49.000 seumur hidup.",
+            "Tahu batas jajan hari ini sebelum saldo kaget di akhir bulan — catat secepat chat, sinkron HP & laptop, cukup Rp 9.900/bulan.",
         ],
         "sub_title": "HIGH-LEVEL CONCEPT",
         "sub_items": [
-            "Aplikasi Keuangan Pribadi Cloud + PWA Sekali Bayar (Anti-Langganan Bulanan).",
+            "Radar Arus Kas Harian & Pengatur Gaji Bulanan berbasis Cloud + PWA Terjangkau.",
         ],
     },
     "unfair": {
@@ -62,8 +62,8 @@ LEAN_BLOCKS = {
         "title": "UNFAIR ADVANTAGE",
         "items": [
             "- Parser Bahasa Indonesia lokal (rb/jt/k, QRIS, GoPay, BCA, SPayLater) yang tidak dimiliki app luar negeri.",
-            "- Live Interactive Salary Audit & Demo App di web sebelum beli.",
-            "- Zero-Trust Auto-Delivery: Webhook Mayar -> Supabase menerbitkan lisensi unik SR-XXXX otomatis 24/7.",
+            "- Live Interactive 2.5D Preview & Simulator Kesehatan Gaji di web sebelum berlangganan.",
+            "- Otomatisasi 24/7: Webhook Lynk.id -> Supabase menerbitkan lisensi SR-XXXX + aktivasi OTP email otomatis.",
         ],
     },
     "channels": {
@@ -71,8 +71,8 @@ LEAN_BLOCKS = {
         "title": "CHANNELS",
         "items": [
             "- Konten edukasi 'bedah gaji & anti-boncos' (TikTok, IG Reels, Threads).",
-            "- Custom Landing Page + Live Simulator (sakurapi.kimyekaardiansyah.my.id).",
-            "- Checkout Mayar.id (QRIS, VA, E-Wallet) & Portal Member Cloud otomatis.",
+            "- Custom Landing Page & Simulator Gaji (sakurapi.kimyekaardiansyah.my.id).",
+            "- Checkout Lynk.id (QRIS, VA, E-Wallet) & Portal Klaim OTP otomatis.",
         ],
     },
     "segments": {
@@ -84,7 +84,7 @@ LEAN_BLOCKS = {
         ],
         "sub_title": "EARLY ADOPTERS",
         "sub_items": [
-            "- Pekerja muda pengguna QRIS/PayLater yang bosan bayar langganan aplikasi bulanan.",
+            "- Pekerja muda pengguna QRIS/PayLater yang butuh kontrol harian ringan tanpa harga mahal.",
         ],
     },
     "cost": {
@@ -92,17 +92,17 @@ LEAN_BLOCKS = {
         "title": "COST STRUCTURE",
         "items": [
             "- Fixed Cost efisien: GitHub Pages + Cloudflare DNS Rp 0, Supabase Cloud Free/Pro, domain custom ~Rp 55-165 rb/thn.",
-            "- Variable Cost: Biaya transaksi payment gateway Mayar.id (~0,7%-1,5% hanya saat transaksi sukses).",
-            "- Akuisisi: Konten organik edukatif + uji iklan mikro terukur.",
+            "- Variable Cost: Biaya transaksi platform Lynk.id (~1%-2% hanya saat transaksi berbayar sukses).",
+            "- Akuisisi: Konten organik edukatif + kode voucher promo uji coba (SAKURAPI100).",
         ],
     },
     "revenue": {
         "num": "6",
         "title": "REVENUE STREAMS",
         "items": [
-            "- Direct Lifetime License (One-Time): Rp 49.000 Early Bird (Price Anchoring dari harga normal Rp 149.000, hemat 67%).",
-            "- Gross Margin produk digital ~98% (biaya replikasi marjinal mendekati nol).",
-            "- Potensi Upsell: Paket Family Sync & Template Investasi Tahunan.",
+            "- Langganan SakuRapi Pro Bulanan: Rp 9.900/bulan (Price Anchoring dari harga normal Rp 19.000/bulan, hemat 48%).",
+            "- Gross Margin produk digital ~97%-98% (biaya replikasi marjinal mendekati nol).",
+            "- Potensi Upsell: Paket Tahunan Hemat & Family Multi-Account Sync.",
         ],
     },
 }
@@ -185,10 +185,10 @@ def build_png(png_path: Path) -> None:
     }
 
     draw.rectangle((0, 0, W, 148), fill="#0F172A")
-    draw.text((54, 28), "LEAN CANVAS — SAKURAPI CLOUD OS v4.0", fill="#FFFFFF", font=fonts["title"])
-    draw.text((54, 92), "Aplikasi Pengeluaran Bulanan, Anti-Boncos Gaji & Cloud Sync PWA  |  Monetisasi Otomatis via Mayar.id", fill="#A7F3D0", font=fonts["subtitle"])
-    draw.rectangle((W - 510, 36, W - 54, 112), fill="#10B981")
-    draw.text((W - 482, 56), "LIFETIME PRO: Rp 49.000 (Anchor Rp 149.000)", fill="#052E16", font=fonts["sub_h"])
+    draw.text((54, 28), "LEAN CANVAS — SAKURAPI PRO (v5.0)", fill="#FFFFFF", font=fonts["title"])
+    draw.text((54, 92), "Aplikasi Pengeluaran Bulanan, Batas Aman Harian & Cloud Sync PWA  |  Monetisasi Otomatis via Lynk.id", fill="#A7F3D0", font=fonts["subtitle"])
+    draw.rectangle((W - 520, 36, W - 54, 112), fill="#10B981")
+    draw.text((W - 492, 56), "SAKURAPI PRO: Rp 9.900/bln (Normal Rp 19.000)", fill="#052E16", font=fonts["sub_h"])
 
     m = 48
     top_y = 180
@@ -216,7 +216,7 @@ def build_png(png_path: Path) -> None:
 def build_pdf(pdf_path: Path, png_path: Path) -> None:
     page_w, page_h = landscape(A4)
     c = rl_canvas.Canvas(str(pdf_path), pagesize=(page_w, page_h))
-    c.setTitle("Lean Canvas — SakuRapi Cloud OS v4.0")
+    c.setTitle("Lean Canvas — SakuRapi Pro v5.0")
     c.setAuthor("Kimy Eka Ardiansyah")
     c.drawImage(str(png_path), 0, 0, width=page_w, height=page_h, preserveAspectRatio=True, anchor="c")
     c.showPage()
@@ -225,9 +225,9 @@ def build_pdf(pdf_path: Path, png_path: Path) -> None:
 
 def build_markdown(md_path: Path) -> None:
     lines = [
-        "# Lean Canvas — SakuRapi Cloud OS v4.0 (Aplikasi Pengeluaran Bulanan & Cloud Sync)",
+        "# Lean Canvas — SakuRapi Pro v5.0 (Aplikasi Pengeluaran Bulanan & Cloud Sync)",
         "",
-        "Model bisnis 9 blok (Ash Maurya) untuk produk digital **SakuRapi Cloud OS v4.0** yang dimonetisasi menggunakan **Mayar.id** + **Supabase Cloud**.",
+        "Model bisnis 9 blok (Ash Maurya) untuk produk digital **SakuRapi Pro** yang dimonetisasi menggunakan **Lynk.id** + **Supabase Cloud**.",
         "",
         "| No | Blok Lean Canvas | Ringkasan Strategis |",
         "| :---: | :--- | :--- |",
@@ -243,12 +243,12 @@ def build_markdown(md_path: Path) -> None:
 
     lines.extend([
         "",
-        "## Unit Economics Singkat (Monetisasi Mayar.id)",
+        "## Unit Economics Singkat (Monetisasi Lynk.id)",
         "",
-        "- **Harga Anchor (Normal):** Rp 149.000",
-        "- **Harga Early Bird Lifetime:** Rp 49.000 (hemat 67%, sekali bayar seumur hidup)",
-        "- **Biaya Variabel Payment Gateway (QRIS ~0,7%):** ~Rp 343 per transaksi",
-        "- **Gross Margin Produk Digital:** ~98%-99% per lisensi terjual",
+        "- **Harga Anchor (Normal):** Rp 19.000/bulan",
+        "- **Harga Promo Langganan Pro:** Rp 9.900/bulan (hemat 48%, aktif otomatis via Webhook Lynk.id)",
+        "- **Biaya Variabel Payment Gateway (~1%-2%):** ~Rp 100 - Rp 198 per transaksi berbayar",
+        "- **Gross Margin Produk Digital:** ~97%-98% per langganan aktif",
         "- **Aset Visual:** [Lean_Canvas_SakuRapi.png](Lean_Canvas_SakuRapi.png) | [Lean_Canvas_SakuRapi.pdf](Lean_Canvas_SakuRapi.pdf)",
     ])
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
