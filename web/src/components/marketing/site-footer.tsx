@@ -17,20 +17,17 @@ export function SiteFooter() {
           <Link href="/" className="hover:text-[var(--ink-primary)] transition-colors">
             Beranda
           </Link>
-          <Link href="/fitur/" className="hover:text-[var(--ink-primary)] transition-colors">
-            Fitur
-          </Link>
           <Link href="/simulator/" className="hover:text-[var(--ink-primary)] transition-colors">
             Simulator Gaji
           </Link>
           <Link href="/harga/" className="hover:text-[var(--ink-primary)] transition-colors">
-            Harga & FAQ
+            Harga &amp; FAQ
+          </Link>
+          <Link href="/fitur/" className="hover:text-[var(--ink-primary)] transition-colors">
+            Panduan Catat Cepat
           </Link>
           <Link href="/masuk/" className="hover:text-[var(--ink-primary)] transition-colors">
             Masuk / Klaim Akses
-          </Link>
-          <Link href="/harga/" className="text-[var(--accent-ink)] hover:underline">
-            Langganan Pro
           </Link>
         </div>
       </div>

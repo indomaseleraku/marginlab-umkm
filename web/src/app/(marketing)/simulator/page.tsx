@@ -1,60 +1,23 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import dynamic from "next/dynamic";
+import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Calculator, CheckCircle2, ShieldAlert } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace-store";
-import { useTheme } from "@/lib/theme";
 import { formatRp } from "@/lib/format";
 import { AnimatedRupiah } from "@/components/motion/animated-rupiah";
 
-const ScoreRing3D = dynamic(() => import("@/components/three/score-ring-3d"), {
-  ssr: false,
-});
-
 export default function SimulatorPage() {
   const router = useRouter();
-  const { theme } = useTheme();
   const reduced = useReducedMotion();
-  const { engine, isPro, updateSettings, showToast } = useWorkspace();
+  const { engine, engineError, isPro, updateSettings, showToast } = useWorkspace();
 
   const [income, setIncome] = useState(8_500_000);
   const [fixedNeeds, setFixedNeeds] = useState(3_400_000);
   const [debtPaylater, setDebtPaylater] = useState(850_000);
   const [dailyLifestyle, setDailyLifestyle] = useState(85_000);
   const [targetSavings, setTargetSavings] = useState(1_700_000);
-  const [show3d, setShow3d] = useState(false);
-
-  const handleContextLost = useCallback(() => setShow3d(false), []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mqDesktop = window.matchMedia("(min-width: 1024px)");
-    const check = () => {
-      if (reduced === true || mqMotion.matches || !mqDesktop.matches) {
-        setShow3d(false);
-        return;
-      }
-      const c = document.createElement("canvas");
-      const gl = c.getContext("webgl2") || c.getContext("webgl");
-      if (!gl) {
-        setShow3d(false);
-        return;
-      }
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      setShow3d(true);
-    };
-    check();
-    mqMotion.addEventListener("change", check);
-    mqDesktop.addEventListener("change", check);
-    return () => {
-      mqMotion.removeEventListener("change", check);
-      mqDesktop.removeEventListener("change", check);
-    };
-  }, [reduced]);
 
   const audit = useMemo(() => {
     if (!engine) return null;
@@ -96,6 +59,16 @@ export default function SimulatorPage() {
         ? "text-amber-600 dark:text-amber-400"
         : "text-rose-600 dark:text-rose-400";
 
+  const ringStroke =
+    !audit || audit.score >= 75
+      ? "#10B981"
+      : audit.score >= 45
+        ? "#F59E0B"
+        : "#F43F5E";
+
+  const circumference = 2 * Math.PI * 52;
+  const dashOffset = audit ? circumference * (1 - Math.max(0, Math.min(100, audit.score)) / 100) : circumference;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-8">
       <header className="max-w-2xl space-y-2.5">
@@ -104,7 +77,7 @@ export default function SimulatorPage() {
           <span>Simulator Gaji</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--ink-primary)]">
-          Cek Kesehatan Gaji & Batas Jajanmu
+          Cek Kesehatan Gaji &amp; Batas Jajanmu
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
           Geser angka sesuai kondisimu untuk melihat skor kesehatan keuangan, potensi kebocoran
@@ -149,35 +122,46 @@ export default function SimulatorPage() {
           </motion.button>
         </div>
 
-        {/* Live Rust WASM Results + 3D Score Ring Column */}
+        {/* Live Audit Results + Lightweight 60fps SVG Score Gauge */}
         <div className="lg:col-span-6 space-y-4">
-          {!audit ? (
+          {engineError ? (
+            <div className="rounded-[24px] border border-rose-500/35 bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-300">
+              Gagal memuat kalkulator simulasi. Coba muat ulang halaman.
+            </div>
+          ) : !audit ? (
             <div className="h-80 rounded-[24px] bg-[var(--bg-subtle)] animate-pulse" />
           ) : (
             <>
               <div className="prism-glass-card rounded-[24px] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                <div className="sm:col-span-5 relative h-48 flex items-center justify-center">
-                  {show3d ? (
-                    <ScoreRing3D
-                      score={audit.score}
-                      isDark={theme === "dark"}
-                      onContextLost={handleContextLost}
+                <div className="sm:col-span-5 relative h-44 flex items-center justify-center">
+                  <svg
+                    viewBox="0 0 128 128"
+                    className="h-40 w-40 -rotate-90"
+                    role="img"
+                    aria-label={`Skor kesehatan gaji ${audit.score} dari 100`}
+                  >
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="52"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="11"
+                      className="text-[var(--bg-subtle)]"
                     />
-                  ) : (
-                    <svg viewBox="0 0 120 120" className="h-40 w-40 -rotate-90">
-                      <circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" strokeWidth="10" className="text-[var(--bg-subtle)]" />
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="48"
-                        fill="none"
-                        stroke={audit.score >= 75 ? "#10B981" : audit.score >= 45 ? "#F59E0B" : "#F43F5E"}
-                        strokeWidth="10"
-                        strokeLinecap="round"
-                        strokeDasharray={`${(audit.score / 100) * 301.6} 301.6`}
-                      />
-                    </svg>
-                  )}
+                    <motion.circle
+                      cx="64"
+                      cy="64"
+                      r="52"
+                      fill="none"
+                      stroke={ringStroke}
+                      strokeWidth="11"
+                      strokeLinecap="round"
+                      strokeDasharray={circumference}
+                      animate={{ strokeDashoffset: dashOffset }}
+                      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 200, damping: 24 }}
+                    />
+                  </svg>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                     <span className="font-mono text-3xl font-extrabold tabular-nums text-[var(--ink-primary)]">
                       {audit.score}
@@ -199,13 +183,13 @@ export default function SimulatorPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="rounded-xl bg-[var(--bg-surface)]/85 p-3 border border-[var(--border-default)]">
+                    <div className="rounded-xl bg-[var(--bg-surface)] p-3 border border-[var(--border-default)]">
                       <div className="text-[10px] text-[var(--ink-muted)] font-semibold">Surplus / Bulan</div>
                       <div className="mt-0.5 font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                         {formatRp(audit.monthlySurplus)}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[var(--bg-surface)]/85 p-3 border border-[var(--border-default)]">
+                    <div className="rounded-xl bg-[var(--bg-surface)] p-3 border border-[var(--border-default)]">
                       <div className="text-[10px] text-[var(--ink-muted)] font-semibold">Potensi Bocor / Thn</div>
                       <div className="mt-0.5 font-mono font-bold tabular-nums text-rose-600 dark:text-rose-400">
                         {formatRp(audit.annualLeak)}

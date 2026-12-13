@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight, Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { formatRp } from "@/lib/format";
 import { PRICING, resolveCheckoutUrl } from "@/lib/supabase-rpc";
-import { DashboardTourSection } from "@/components/marketing/dashboard-tour-section";
 import { FaqSection } from "@/components/marketing/faq-section";
 
 const INCLUDED_MODULES = [
@@ -121,7 +120,7 @@ export default function HargaPage() {
                 href="/masuk/?tab=klaim"
                 className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-2.5 text-xs font-bold text-[var(--ink-primary)] hover:border-teal-500/50 transition-colors"
               >
-                <span>Sudah bayar di Lynk.id? Klaim akses sekarang -&gt;</span>
+                <span>Sudah bayar di Lynk.id? Klaim akses sekarang →</span>
               </Link>
             </div>
 
@@ -167,17 +166,10 @@ export default function HargaPage() {
         </div>
       </section>
 
-      {/* Scroll-Driven Visual Screenshot Tour of All 8 Pro Features */}
-      <div className="-mx-4 sm:-mx-6">
-        <DashboardTourSection
-          defaultFilter="all"
-          headingTitle="Lihat langsung seluruh isi langganan Pro Rp 9.900/bulan."
-          headingSub="Scroll ke bawah untuk melihat seluruh fitur dan bonus di dalam SakuRapi Pro — dari batas jajan harian, catat cepat, sinkronisasi HP + laptop, hingga Workbook Excel 12 Bulan."
-        />
-      </div>
-
       {/* Shared Comprehensive FAQ Accordion */}
-      <FaqSection id="faq-harga" showCtaStrip />
+      <div className="app-region-contain">
+        <FaqSection id="faq-harga" showCtaStrip />
+      </div>
     </div>
   );
 }

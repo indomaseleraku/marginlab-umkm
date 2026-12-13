@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, Check, Lock, ShieldCheck, Sparkles, Users, X } from "lucide-react";
 import { DashboardTourSection } from "./dashboard-tour-section";
-import { FaqSection } from "./faq-section";
 import { PRICING, resolveCheckoutUrl } from "@/lib/supabase-rpc";
 import { formatRp } from "@/lib/format";
 
@@ -65,7 +64,7 @@ export function HomeDetailSections() {
       <DashboardTourSection />
 
       {/* 2. Concrete Comparison: Cara Lama vs SakuRapi */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+      <section className="app-region-contain mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-6 max-w-2xl space-y-2">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-ink)]">
             Mengapa Pindah ke SakuRapi
@@ -108,7 +107,7 @@ export function HomeDetailSections() {
       </section>
 
       {/* 3. Real Indonesian Salary Scenarios */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+      <section className="app-region-contain mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--accent-ink)]">
@@ -153,13 +152,8 @@ export function HomeDetailSections() {
         </div>
       </section>
 
-      {/* 4. Comprehensive FAQ Directly on Beranda */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <FaqSection id="faq-beranda" />
-      </div>
-
-      {/* 5. Privacy + Final Conversion Banner */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+      {/* 4. Privacy + Final Conversion Banner */}
+      <section className="app-region-contain mx-auto max-w-6xl px-4 sm:px-6">
         <div className="prism-glass-card rounded-[28px] p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-8 space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-surface)] px-3 py-1 text-xs font-bold text-[var(--accent-ink)]">
@@ -205,7 +199,7 @@ export function HomeDetailSections() {
               href="/masuk/"
               className="text-center text-xs font-bold text-[var(--accent-ink)] hover:underline pt-1"
             >
-              Sudah punya akun atau bayar? Masuk / Klaim -&gt;
+              Sudah punya akun atau bayar? Masuk / Klaim →
             </Link>
           </div>
         </div>

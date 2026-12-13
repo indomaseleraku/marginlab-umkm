@@ -5,16 +5,13 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
-  Calculator,
-  Layers,
-  ShieldCheck,
   Sparkles,
-  Terminal,
   Wallet,
 } from "lucide-react";
 import { HeroPrismStage } from "@/components/three/hero-prism-stage";
 import { HomeDetailSections } from "@/components/marketing/home-detail-sections";
 import { useWorkspace } from "@/lib/workspace-store";
+import { buildSeedWorkspace } from "@/lib/seed-workspace";
 import { formatIsoShortId, getLocalIsoDate } from "@/lib/local-date";
 import { formatRp, getCategoryMeta } from "@/lib/format";
 
@@ -25,55 +22,35 @@ const HERO_SAMPLES = [
   "nabung dana darurat 1jt seabank",
 ] as const;
 
-const ROUTE_CARDS = [
-  {
-    href: "/fitur/",
-    icon: Terminal,
-    eyebrow: "Fitur Lengkap",
-    title: "Catat Cepat 1 Baris & Amplop 50/30/20",
-    desc: "Coba langsung pencatatan gaya chat Bahasa Indonesia dan lihat bagaimana batas jajan harian dihitung otomatis.",
-    cta: "Lihat Fitur",
-  },
-  {
-    href: "/simulator/",
-    icon: Calculator,
-    eyebrow: "Simulator Gaji",
-    title: "Cek Skor Kesehatan Gaji & Kebocoran Tahunan",
-    desc: "Geser gaji, biaya rutin, cicilan PayLater, dan jajan harian — lihat estimasi kebocoran dan saran perbaikannya.",
-    cta: "Buka Simulator",
-  },
-  {
-    href: "/harga/",
-    icon: ShieldCheck,
-    eyebrow: "Satu Paket Lengkap",
-    title: "Langganan Pro Rp 9.900/bulan",
-    desc: "Tanpa biaya tersembunyi. Sinkron lintas HP dan laptop, backup data, serta bonus Workbook Excel 12 bulan.",
-    cta: "Lihat Harga & FAQ",
-  },
-] as const;
-
 export default function HomePage() {
   const { engine, workspace, analytics } = useWorkspace();
   const [sampleInput, setSampleInput] = useState<string>(HERO_SAMPLES[0]);
   const [pulseSeq, setPulseSeq] = useState(0);
 
+  const previewBaseWorkspace = useMemo(() => {
+    if (workspace.settings.monthlyIncome > 0 || workspace.transactions.length > 0) {
+      return workspace;
+    }
+    return buildSeedWorkspace();
+  }, [workspace]);
+
   const liveParsed = useMemo(() => {
     if (!engine) return null;
-    return engine.parseQuickInput(sampleInput, workspace.wallets);
-  }, [engine, sampleInput, workspace.wallets]);
+    return engine.parseQuickInput(sampleInput, previewBaseWorkspace.wallets);
+  }, [engine, sampleInput, previewBaseWorkspace.wallets]);
 
   const handleSampleChange = (val: string) => {
     setSampleInput(val);
     setPulseSeq((n) => n + 1);
   };
 
-  // Single source of truth: run preview workspace directly through Rust WASM computeAnalytics
+  // Run preview workspace directly through computeAnalytics (uses seed sample when guest is empty)
   const previewAnalytics = useMemo(() => {
     if (!engine) return analytics;
-    if (!liveParsed) return analytics;
     const todayIso = getLocalIsoDate();
+    if (!liveParsed) return engine.computeAnalytics(previewBaseWorkspace, todayIso);
     const previewWs = {
-      ...workspace,
+      ...previewBaseWorkspace,
       transactions: [
         {
           id: "preview-tx",
@@ -84,11 +61,11 @@ export default function HomePage() {
           walletId: liveParsed.walletId,
           amount: liveParsed.amount,
         },
-        ...workspace.transactions,
+        ...previewBaseWorkspace.transactions,
       ],
     };
     return engine.computeAnalytics(previewWs, todayIso);
-  }, [engine, workspace, analytics, liveParsed]);
+  }, [engine, previewBaseWorkspace, analytics, liveParsed]);
 
   const activeCategoryGroup = useMemo(() => {
     if (!liveParsed) return "needs" as const;
@@ -292,53 +269,6 @@ export default function HomePage() {
               </p>
             </motion.div>
           ))}
-        </div>
-      </section>
-
-      {/* Multi-Page Directory Cards with Stagger & Hover Lift */}
-      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-        <div className="mb-6 flex items-center gap-2">
-          <Layers className="h-4 w-4 text-[var(--accent)]" />
-          <h2 className="text-lg font-extrabold text-[var(--ink-primary)]">
-            Jelajahi SakuRapi
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {ROUTE_CARDS.map((card, idx) => {
-            const Icon = card.icon;
-            return (
-              <motion.div
-                key={card.href}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ delay: idx * 0.08, type: "spring", stiffness: 300, damping: 26 }}
-                whileHover={{ y: -4 }}
-              >
-                <Link
-                  href={card.href}
-                  className="group prism-surface flex h-full flex-col justify-between rounded-[20px] p-6 transition-shadow hover:border-teal-500/45 hover:shadow-lg"
-                >
-                  <div className="space-y-3">
-                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-ink)] transition-transform group-hover:scale-110">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-ink)]">
-                      {card.eyebrow}
-                    </p>
-                    <h3 className="text-base font-extrabold text-[var(--ink-primary)]">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">{card.desc}</p>
-                  </div>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-ink)]">
-                    <span>{card.cta}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              </motion.div>
-            );
-          })}
         </div>
       </section>
 

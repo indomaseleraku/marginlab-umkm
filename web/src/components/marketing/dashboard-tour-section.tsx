@@ -63,6 +63,7 @@ export function DashboardTourSection({
   const runwayRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const stepFillRef = useRef<HTMLSpanElement>(null);
   const activeIdRef = useRef<string>(activeId);
   const visibleItemsRef = useRef<readonly DashboardTourItem[]>(visibleItems);
   const manualLockUntilRef = useRef<number>(0);
@@ -85,25 +86,14 @@ export function DashboardTourSection({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Preload real screenshot WebPs once to prevent white flash during rapid scroll transitions
-  useEffect(() => {
-    const urls = Array.from(
-      new Set([...DASHBOARD_TOUR_ITEMS.map((i) => i.screenSrc), "/screens/screen-mobile.webp"])
-    );
-    urls.forEach((src) => {
-      const img = new window.Image();
-      img.src = src;
-    });
-  }, []);
-
   const applyProgressVisuals = useCallback((overallProgress: number, stepFraction: number) => {
     const clampedOverall = Math.max(0, Math.min(1, overallProgress));
     const clampedStep = Math.max(0, Math.min(1, stepFraction));
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = `scaleX(${clampedOverall.toFixed(4)})`;
     }
-    if (stickyRef.current) {
-      stickyRef.current.style.setProperty("--tour-step-fill", clampedStep.toFixed(4));
+    if (stepFillRef.current) {
+      stepFillRef.current.style.transform = `scaleY(${clampedStep.toFixed(4)})`;
     }
   }, []);
 
@@ -329,8 +319,9 @@ export function DashboardTourSection({
                           className="hidden lg:block absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full bg-[var(--border-default)] overflow-hidden"
                         >
                           <span
-                            className="block h-full w-full origin-top bg-gradient-to-b from-emerald-500 to-teal-500"
-                            style={{ transform: "scaleY(var(--tour-step-fill, 0.25))" }}
+                            ref={stepFillRef}
+                            className="block h-full w-full origin-top bg-gradient-to-b from-emerald-500 to-teal-500 will-change-transform"
+                            style={{ transform: "scaleY(0.25)" }}
                           />
                         </span>
                       )}
@@ -425,6 +416,8 @@ export function DashboardTourSection({
                       key={activeItem.id}
                       src={activeItem.screenSrc}
                       alt={activeItem.screenAlt}
+                      loading="lazy"
+                      decoding="async"
                       data-active-screen={activeItem.id}
                       initial={{ opacity: 0.25, scale: 1.012 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -460,7 +453,7 @@ export function DashboardTourSection({
                   initial={{ opacity: 0, y: 10, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="relative z-20 mt-3.5 sm:-mt-16 sm:ml-auto sm:mr-2 sm:max-w-[320px] rounded-[18px] border border-teal-500/35 bg-[var(--bg-surface)]/95 p-3.5 shadow-2xl backdrop-blur-xl"
+                  className="relative z-20 mt-3.5 sm:-mt-16 sm:ml-auto sm:mr-2 sm:max-w-[320px] rounded-[18px] border border-teal-500/35 bg-[var(--bg-surface)] p-3.5 shadow-xl"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-ink)]">

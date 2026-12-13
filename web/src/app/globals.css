@@ -86,25 +86,34 @@ body {
   background: var(--prism-card-bg);
   border: 1.5px solid var(--prism-card-border);
   box-shadow: var(--prism-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(16px);
 }
 
 [data-theme="dark"] .prism-glass-card {
   box-shadow: var(--prism-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
+/* Distinct Warm-Editorial Landing Atmosphere (separate from /app/* cool-slate studio) */
+.landing-shell {
+  --bg-canvas: #FAF9F5;
+  --bg-subtle: #F2EFE9;
+}
+
+[data-theme="dark"] .landing-shell {
+  --bg-canvas: #0B0E11;
+  --bg-subtle: #14191F;
+}
+
 .prism-hero-backdrop {
   background:
-    radial-gradient(circle at 75% 32%, rgba(20, 184, 166, 0.20), transparent 44%),
-    radial-gradient(circle at 90% 72%, rgba(16, 185, 129, 0.16), transparent 42%),
-    radial-gradient(circle at 15% 18%, rgba(14, 165, 233, 0.10), transparent 40%),
+    radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.13), transparent 44%),
+    radial-gradient(circle at 18% 78%, rgba(245, 158, 11, 0.08), transparent 40%),
     var(--bg-canvas);
 }
 
 [data-theme="dark"] .prism-hero-backdrop {
   background:
-    radial-gradient(circle at 75% 32%, rgba(20, 184, 166, 0.16), transparent 46%),
-    radial-gradient(circle at 88% 72%, rgba(16, 185, 129, 0.12), transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.14), transparent 46%),
+    radial-gradient(circle at 18% 78%, rgba(14, 165, 233, 0.09), transparent 42%),
     var(--bg-canvas);
 }
 

@@ -11,10 +11,9 @@ import { cn } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace-store";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Beranda", desc: "Ringkasan & demo interaktif" },
-  { href: "/fitur/", label: "Fitur", desc: "Coba catat cepat & modul lengkap" },
-  { href: "/simulator/", label: "Simulator", desc: "Cek kesehatan gaji bulanan" },
-  { href: "/harga/", label: "Harga", desc: "Paket Pro Rp 9.900/bln & FAQ" },
+  { href: "/", label: "Beranda", desc: "Tur fitur & cara kerja SakuRapi" },
+  { href: "/simulator/", label: "Simulator Gaji", desc: "Cek kesehatan gaji & batas jajan" },
+  { href: "/harga/", label: "Harga & FAQ", desc: "Paket Pro Rp 9.900/bln & tanya jawab" },
   { href: "/masuk/", label: "Masuk", desc: "Login member & klaim akses" },
 ] as const;
 
@@ -56,7 +55,7 @@ export function SiteNavbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--border-default)] bg-[var(--bg-surface)]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-default)] bg-[var(--bg-surface)]/95">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-xl">
             <BrandMark showBadge />
