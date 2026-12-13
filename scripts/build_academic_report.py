@@ -126,7 +126,7 @@ def build_docx(args: argparse.Namespace) -> Path:
         ("Checkout Resmi (Lynk.id)", args.lynk_url),
         ("Webhook Otomasi Lisensi", "https://qrrdfbdzcozjdaysfimi.supabase.co/functions/v1/lynk-webhook"),
     ]:
-        add_bullet_parts(doc, [(f"{label}: ", True, False), (url, False, False)])
+        add_bullet_parts(doc, [(f"{label}: ", True, False), (url, False, False)], justify=False)
 
     # ================= BAB II =================
     add_heading_1(doc, "BAB II\nKONSEP BISNIS, ANALISIS TARGET PASAR, DAN LEAN CANVAS", page_break_before=True)
