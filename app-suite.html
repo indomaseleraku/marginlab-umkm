@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mengalihkan ke Aplikasi SakuRapi...</title>
+  <meta http-equiv="refresh" content="1;url=/app/">
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var auth = params.get("auth");
+      if (auth === "login" || auth === "register") {
+        var nextAuth = new URLSearchParams();
+        nextAuth.set("tab", auth === "register" ? "klaim" : "masuk");
+        window.location.replace("/masuk/?" + nextAuth.toString());
+        return;
+      }
+      window.location.replace("/app/");
+    })();
+  </script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:40px;background:#F3F7FC;color:#0F172A;">
+  <p>Membuka aplikasi SakuRapi... <a href="/app/">Klik di sini jika tidak otomatis berpindah.</a></p>
+</body>
+</html>
