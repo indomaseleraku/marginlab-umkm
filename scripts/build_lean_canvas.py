@@ -79,7 +79,7 @@ LEAN_BLOCKS = {
         "num": "2",
         "title": "CUSTOMER SEGMENTS",
         "items": [
-            "- Karyawan urban, fresh graduate anak kos, & freelancer Indonesia (penghasilan Rp 4-20 jt/bln).",
+            "- Karyawan kantoran perkotaan, fresh graduate anak kos, & freelancer Indonesia (gaji Rp 4-15 jt/bln).",
             "- Pasangan muda yang ingin menyatukan kontrol tagihan rutin & dana darurat.",
         ],
         "sub_title": "EARLY ADOPTERS",

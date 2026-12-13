@@ -341,44 +341,95 @@ def build_docx(args: argparse.Namespace) -> Path:
     )
 
     # ================= BAB II =================
-    add_heading_1(doc, "BAB II\nKONSEP BISNIS DAN LEAN CANVAS", page_break_before=True)
-    add_heading_2(doc, "2.1 Segmen Target Pasar, Masalah, dan Solusi")
+    add_heading_1(doc, "BAB II\nKONSEP BISNIS, ANALISIS TARGET PASAR, DAN LEAN CANVAS", page_break_before=True)
+    add_heading_2(doc, "2.1 Segmentasi dan Analisis Target Pasar")
     add_body_parts(doc, [
-        ("Segmen target pasar utama ", False, False),
+        ("Pemilihan target pasar ", False, False),
         ("SakuRapi Pro", True, False),
-        (" adalah karyawan urban, ", False, False),
-        ("fresh graduate", False, True),
-        (" anak kos, ", False, False),
-        ("freelancer", False, True),
-        (", serta pasangan muda di Indonesia dengan penghasilan Rp 4.000.000 hingga Rp 20.000.000 per bulan. Kelompok ini aktif bertransaksi menggunakan QRIS, ", False, False),
+        (" didasarkan pada realitas pola konsumsi masyarakat pekerja muda di Indonesia yang semakin bergantung pada pembayaran nontunai (QRIS, ", False, False),
         ("e-wallet", False, True),
         (", dan ", False, False),
         ("PayLater", False, True),
-        (", namun sering kesulitan menjaga konsistensi pencatatan pengeluaran harian hingga tanggal gajian berikutnya.", False, False),
-    ])
-    add_body_parts(doc, [
-        ("Permasalahan utama (", False, False),
-        ("pain points", False, True),
-        (") yang diselesaikan meliputi gaji yang cepat habis sebelum akhir bulan akibat pengeluaran mikro tanpa batas harian yang jelas, ketidakselarasan siklus gajian tanggal 25/28 dengan aplikasi kalender tanggal 1–30, serta biaya langganan aplikasi pencatat keuangan luar negeri yang mahal (Rp 75.000–Rp 150.000 per bulan). Sebagai solusi, ", False, False),
-        ("SakuRapi Pro", True, False),
-        (" hadir sebagai aplikasi web dan ", False, False),
-        ("Installable PWA", False, True),
-        (" dengan fitur Catat Cepat satu baris Bahasa Indonesia, Batas Aman Harian otomatis mengikuti tanggal gajian, Amplop ", False, False),
-        ("Budget", False, True),
-        (" 50/30/20 beserta tombol Bagi Otomatis, Penjaga Tagihan & Rasio Cicilan (", False, False),
-        ("Debt Service Ratio", False, True),
-        ("), serta sinkronisasi ", False, False),
-        ("Cloud", False, True),
-        (" lintas ponsel dan laptop.", False, False),
+        ("). Kemudahan transaksi satu pindai membuat pengeluaran harian sering terjadi tanpa terasa hingga saldo menipis di minggu ketiga. Target pasar utama dibagi ke dalam tiga segmen spesifik sebagaimana disajikan pada Tabel 2.1.", False, False),
     ])
 
-    add_heading_2(doc, "2.2 Strategi Penetapan Harga dan Monetisasi Lynk.id")
+    add_caption(doc, "Tabel 2.1 Segmentasi Target Pasar Utama SakuRapi Pro", is_table=True)
+    add_formal_table(
+        doc,
+        headers=["Segmen Pasar", "Rentang Penghasilan", "Pola Transaksi & Masalah Utama"],
+        rows=[
+            [
+                "First Jobber & Anak Kos",
+                "Rp 4.000.000 – Rp 7.000.000 / bln",
+                "Rutin beli kopi, pesan makan daring, dan bayar ojol lewat QRIS. Gaji sering habis sebelum minggu ke-4 karena tidak tahu batas jajan aman per hari.",
+            ],
+            [
+                "Karyawan Kantoran di Perkotaan",
+                "Rp 7.000.000 – Rp 12.000.000 / bln",
+                "Gajian tanggal 25/28 tidak cocok dengan aplikasi kalender 1–30. Tagihan kos, listrik, kirim orang tua, dan cicilan PayLater jatuh tempo di tanggal berbeda.",
+            ],
+            [
+                "Freelancer & Pekerja Proyek",
+                "Rp 8.000.000 – Rp 15.000.000 / bln",
+                "Pemasukan proyek cair tidak menentu sehingga dana operasional harian sering tercampur dengan dana darurat dan tabungan pribadi.",
+            ],
+        ],
+        col_widths_cm=[3.6, 3.2, 7.2],
+        font_size=9.5,
+        bold_first_col=True,
+    )
+
+    add_heading_2(doc, "2.2 Analisis Celah Pasar terhadap Alternatif Eksisting")
     add_body_parts(doc, [
-        ("Model monetisasi menerapkan strategi ", False, False),
+        ("Meskipun telah tersedia berbagai cara mencatat keuangan, ketiga segmen di atas kerap berhenti mencatat setelah satu hingga dua minggu karena hambatan kepraktisan dan biaya. Tabel 2.2 merangkum perbandingan antara alternatif yang umum digunakan saat ini dengan solusi yang ditawarkan ", False, False),
+        ("SakuRapi Pro", True, False),
+        (".", False, False),
+    ])
+
+    add_caption(doc, "Tabel 2.2 Perbandingan Alternatif Eksisting dan Nilai Tambah SakuRapi Pro", is_table=True)
+    add_formal_table(
+        doc,
+        headers=["Alternatif Eksisting", "Kelemahan Utama bagi Pengguna", "Solusi SakuRapi Pro"],
+        rows=[
+            [
+                "Spreadsheet / Excel Manual",
+                "Sulit diisi cepat lewat layar ponsel; rumus mudah rusak bila salah ketik.",
+                "Catat Cepat satu baris ('kopi 28rb qris') di HP/laptop plus bonus Workbook 12 Bulan.",
+            ],
+            [
+                "Catatan WA / Notes Ponsel",
+                "Cepat ditulis, tetapi tidak otomatis menghitung sisa jatah harian, amplop, atau rasio cicilan.",
+                "Otomatis membaca nominal, kategori, dan dompet lalu menghitung Batas Aman Harian.",
+            ],
+            [
+                "Aplikasi Budgeting Asing",
+                "Biaya langganan mahal (Rp 75.000–Rp 150.000/bln) dan tidak mengenali istilah lokal (rb/jt/QRIS).",
+                "Harga terjangkau Rp 9.900/bulan dengan parser Bahasa Indonesia dan siklus gajian tgl 1–28.",
+            ],
+        ],
+        col_widths_cm=[3.5, 5.2, 5.3],
+        font_size=9.5,
+        bold_first_col=True,
+    )
+
+    add_heading_2(doc, "2.3 Strategi Penetapan Harga, Unit Economics, dan Monetisasi Lynk.id")
+    add_body_parts(doc, [
+        ("Penetapan harga menggunakan strategi ", False, False),
         ("price anchoring", False, True),
         (" dari harga normal Rp 19.000/bulan menjadi harga promo langganan ", False, False),
         ("Rp 9.900/bulan", True, False),
-        (" (hemat 48%). Seluruh pembayaran diproses melalui ", False, False),
+        (" (hemat 48%). Dari sisi daya beli target pasar, nominal Rp 9.900 setara kurang dari 0,2% gaji Rp 5.000.000/bulan atau lebih murah dari segelas kopi susu, sehingga hambatan pembelian (", False, False),
+        ("friction", False, True),
+        (") sangat rendah. Dari sisi ", False, False),
+        ("unit economics", False, True),
+        (", biaya variabel transaksi ", False, False),
+        ("Lynk.id", True, False),
+        (" hanya berkisar 1%–2% (~Rp 100–Rp 198 per transaksi berbayar) dengan biaya infrastruktur mendekati nol (GitHub Pages, Cloudflare, dan Supabase Cloud), menghasilkan ", False, False),
+        ("gross margin", False, True),
+        (" sekitar 97%–98% sehingga biaya domain tahunan (~Rp 165.000/tahun) sudah tertutup dari 17 langganan aktif.", False, False),
+    ])
+    add_body_parts(doc, [
+        ("Seluruh pembayaran diproses melalui ", False, False),
         ("Lynk.id", True, False),
         (" (QRIS, ", False, False),
         ("e-wallet", False, True),
@@ -395,7 +446,7 @@ def build_docx(args: argparse.Namespace) -> Path:
         (" 12 Bulan.", False, False),
     ])
 
-    add_heading_2(doc, "2.3 Diagram 9-Block Lean Canvas")
+    add_heading_2(doc, "2.4 Diagram 9-Block Lean Canvas")
     lean_png = REPORT_DIR / "Lean_Canvas_SakuRapi.png"
     if lean_png.exists():
         add_centered_image(doc, lean_png, width_cm=14.0)
