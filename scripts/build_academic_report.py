@@ -482,11 +482,16 @@ def build_docx(args: argparse.Namespace) -> Path:
         add_centered_image(doc, harga_png, width_cm=13.2)
         add_caption(doc, "Gambar 3.4 Halaman Penawaran SakuRapi Pro Rp 9.900/bulan dan FAQ (/harga/).")
 
-    add_heading_2(doc, "3.3 Portal Klaim Akses OTP dan Pengujian Keamanan")
+    add_heading_2(doc, "3.3 Halaman Checkout Lynk.id dan Portal Klaim Akses OTP")
+    chk_png = ASSETS_DIR / "screenshot_lynk_checkout.png"
+    if chk_png.exists():
+        add_centered_image(doc, chk_png, width_cm=13.4)
+        add_caption(doc, "Gambar 3.5 Halaman Checkout Resmi Lynk.id menampilkan produk SakuRapi Pro Rp 9.900, kolom voucher, dan pemilihan metode pembayaran.")
+
     portal_png = ASSETS_DIR / "screenshot_portal_gate.png"
     if portal_png.exists():
         add_centered_image(doc, portal_png, width_cm=13.2)
-        add_caption(doc, "Gambar 3.5 Portal Masuk dan Klaim Pembayaran Lynk.id (/masuk/?tab=klaim) berbasis OTP 6 digit.")
+        add_caption(doc, "Gambar 3.6 Portal Masuk dan Klaim Pembayaran Lynk.id (/masuk/?tab=klaim) berbasis OTP 6 digit.")
 
     add_body_parts(doc, [
         ("Dari sisi keamanan, seluruh proses autentikasi dilindungi pembatasan percobaan (", False, False),
@@ -539,6 +544,11 @@ def build_docx(args: argparse.Namespace) -> Path:
         font_size=8.2,
         center_cols={0},
     )
+
+    dash_png = ASSETS_DIR / "screenshot_lynk_dashboard.png"
+    if dash_png.exists():
+        add_centered_image(doc, dash_png, width_cm=13.6)
+        add_caption(doc, "Gambar 3.7 Bukti 2 Transaksi Berhasil (SUCCESS) pada Dashboard Orders Lynk.id (calonhengkerterbaik@gmail.com dan indomaseleraku@gmail.com).")
 
     # ================= BAB IV =================
     add_heading_1(doc, "BAB IV\nLEMBAR PENILAIAN TUGAS", page_break_before=True)
