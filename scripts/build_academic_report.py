@@ -9,6 +9,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx_formal_helpers import (
     BLACK,
     add_body_parts,
+    add_bullet_parts,
     add_caption,
     add_centered_image,
     add_formal_table,
@@ -103,44 +104,29 @@ def build_docx(args: argparse.Namespace) -> Path:
     # ================= BAB I =================
     add_heading_1(doc, "BAB I\nIDENTITAS PROYEK DAN TAUTAN PRODUKSI", page_break_before=True)
     add_heading_2(doc, "1.1 Identitas dan Profil Bisnis")
-    add_caption(doc, "Tabel 1.1 Identitas Mahasiswa dan Profil Produk Digital SakuRapi", is_table=True)
-    add_formal_table(
-        doc,
-        headers=None,
-        rows=[
-            ["Nama Mahasiswa", args.nama],
-            ["NIM / Kelas", f"{args.nim} / {args.kelas}"],
-            ["Program Studi / Kampus", "Teknik Informatika S-1 — Universitas Pamulang (UNPAM)"],
-            ["Mata Kuliah", args.matkul],
-            ["Dosen Pengampu", "Sofa Sofiana"],
-            ["Nama Brand & Produk", "SakuRapi Pro (v5.0) — Aplikasi Pengatur Pengeluaran Bulanan, Batas Aman Harian & Cloud Sync"],
-            ["Kategori Penawaran", "Produk Digital Langganan (Web App + Installable PWA HP/Laptop + Bonus Workbook Excel 12 Bulan)"],
-            ["Model Harga & Platform", "Langganan SakuRapi Pro Rp 9.900/bulan via Lynk.id + Real-Time Webhook ke Supabase Cloud"],
-        ],
-        col_widths_cm=[4.6, 9.4],
-        font_size=10.0,
-        bold_first_col=True,
-    )
+    for label, val in [
+        ("Nama Mahasiswa", args.nama),
+        ("NIM / Kelas", f"{args.nim} / {args.kelas}"),
+        ("Program Studi / Kampus", "Teknik Informatika S-1 — Universitas Pamulang (UNPAM)"),
+        ("Mata Kuliah / Dosen", f"{args.matkul} (Dosen Pengampu: Sofa Sofiana)"),
+        ("Nama Brand & Produk", "SakuRapi Pro (v5.0) — Aplikasi Pengatur Pengeluaran Bulanan, Batas Aman Harian, dan Cloud Sync"),
+        ("Kategori Penawaran", "Produk Digital Langganan (Web App + Installable PWA HP/Laptop + Bonus Workbook Excel 12 Bulan)"),
+        ("Model Harga & Platform", "Langganan Rp 9.900/bulan via Lynk.id dengan otomatisasi webhook ke Supabase Cloud"),
+    ]:
+        add_bullet_parts(doc, [(f"{label}: ", True, False), (val, False, False)])
 
     add_heading_2(doc, "1.2 Tautan Aktif Produksi (Live URL)")
-    add_caption(doc, "Tabel 1.2 Daftar Tautan Aktif dan Endpoint Produksi SakuRapi Pro", is_table=True)
     base = args.web_url.rstrip("/")
-    add_formal_table(
-        doc,
-        headers=["Komponen Akses", "Tautan Aktif / Endpoint Produksi"],
-        rows=[
-            ["Landing Page Konversi", f"{base}/"],
-            ["Simulator Kesehatan Gaji", f"{base}/simulator/"],
-            ["Halaman Paket Harga & FAQ", f"{base}/harga/"],
-            ["Portal Masuk & Klaim OTP", f"{base}/masuk/?tab=klaim"],
-            ["Aplikasi Utama (Web & PWA)", f"{base}/app/"],
-            ["Checkout Resmi (Lynk.id)", args.lynk_url],
-            ["Webhook Otomasi Lisensi", "https://qrrdfbdzcozjdaysfimi.supabase.co/functions/v1/lynk-webhook"],
-        ],
-        col_widths_cm=[4.6, 9.4],
-        font_size=9.5,
-        bold_first_col=True,
-    )
+    for label, url in [
+        ("Landing Page Konversi", f"{base}/"),
+        ("Simulator Kesehatan Gaji", f"{base}/simulator/"),
+        ("Halaman Paket Harga & FAQ", f"{base}/harga/"),
+        ("Portal Masuk & Klaim OTP", f"{base}/masuk/?tab=klaim"),
+        ("Aplikasi Utama (Web & PWA)", f"{base}/app/"),
+        ("Checkout Resmi (Lynk.id)", args.lynk_url),
+        ("Webhook Otomasi Lisensi", "https://qrrdfbdzcozjdaysfimi.supabase.co/functions/v1/lynk-webhook"),
+    ]:
+        add_bullet_parts(doc, [(f"{label}: ", True, False), (url, False, False)])
 
     # ================= BAB II =================
     add_heading_1(doc, "BAB II\nKONSEP BISNIS, ANALISIS TARGET PASAR, DAN LEAN CANVAS", page_break_before=True)
@@ -148,71 +134,41 @@ def build_docx(args: argparse.Namespace) -> Path:
     add_body_parts(doc, [
         ("Pemilihan target pasar ", False, False),
         ("SakuRapi Pro", True, False),
-        (" didasarkan pada realitas pola konsumsi masyarakat pekerja muda di Indonesia yang semakin bergantung pada pembayaran nontunai (QRIS, ", False, False),
+        (" didasarkan pada pola konsumsi pekerja muda di Indonesia yang semakin bergantung pada pembayaran nontunai (QRIS, ", False, False),
         ("e-wallet", False, True),
         (", dan ", False, False),
         ("PayLater", False, True),
-        ("). Kemudahan transaksi satu pindai membuat pengeluaran harian sering terjadi tanpa terasa hingga saldo menipis di minggu ketiga. Target pasar utama dibagi ke dalam tiga segmen spesifik sebagaimana disajikan pada Tabel 2.1.", False, False),
+        ("). Kemudahan transaksi satu pindai membuat pengeluaran harian sering terjadi tanpa terasa hingga saldo menipis sebelum akhir bulan. Target pasar utama dibagi ke dalam tiga segmen spesifik:", False, False),
     ])
-
-    add_caption(doc, "Tabel 2.1 Segmentasi Target Pasar Utama SakuRapi Pro", is_table=True)
-    add_formal_table(
-        doc,
-        headers=["Segmen Pasar", "Rentang Penghasilan", "Pola Transaksi & Masalah Utama"],
-        rows=[
-            [
-                "First Jobber & Anak Kos",
-                "Rp 4.000.000 – Rp 7.000.000 / bln",
-                "Rutin beli kopi, pesan makan daring, dan bayar ojol lewat QRIS. Gaji sering habis sebelum minggu ke-4 karena tidak tahu batas jajan aman per hari.",
-            ],
-            [
-                "Karyawan Kantoran di Perkotaan",
-                "Rp 7.000.000 – Rp 12.000.000 / bln",
-                "Gajian tanggal 25/28 tidak cocok dengan aplikasi kalender 1–30. Tagihan kos, listrik, kirim orang tua, dan cicilan PayLater jatuh tempo di tanggal berbeda.",
-            ],
-            [
-                "Freelancer & Pekerja Proyek",
-                "Rp 8.000.000 – Rp 15.000.000 / bln",
-                "Pemasukan proyek cair tidak menentu sehingga dana operasional harian sering tercampur dengan dana darurat dan tabungan pribadi.",
-            ],
-        ],
-        col_widths_cm=[3.6, 3.2, 7.2],
-        font_size=9.5,
-        bold_first_col=True,
-    )
+    add_bullet_parts(doc, [
+        ("First Jobber & Anak Kos (Rp 4.000.000 – Rp 7.000.000/bulan): ", True, False),
+        ("Rutin membeli kopi, pesan makan daring, dan membayar ojol lewat QRIS. Gaji sering habis sebelum minggu keempat karena tidak memiliki batas jajan aman per hari.", False, False),
+    ])
+    add_bullet_parts(doc, [
+        ("Karyawan Kantoran di Perkotaan (Rp 7.000.000 – Rp 12.000.000/bulan): ", True, False),
+        ("Siklus gajian tanggal 25 atau 28 tidak selaras dengan aplikasi kalender tanggal 1–30, sementara tagihan kos, listrik, kirim orang tua, dan cicilan PayLater jatuh tempo di tanggal berbeda.", False, False),
+    ])
+    add_bullet_parts(doc, [
+        ("Freelancer & Pekerja Proyek (Rp 8.000.000 – Rp 15.000.000/bulan): ", True, False),
+        ("Pemasukan proyek cair tidak menentu sehingga dana operasional harian sering tercampur dengan dana darurat dan tabungan pribadi.", False, False),
+    ])
 
     add_heading_2(doc, "2.2 Analisis Celah Pasar terhadap Alternatif Eksisting")
     add_body_parts(doc, [
-        ("Meskipun telah tersedia berbagai cara mencatat keuangan, ketiga segmen di atas kerap berhenti mencatat setelah satu hingga dua minggu karena hambatan kepraktisan dan biaya. Tabel 2.2 merangkum perbandingan antara alternatif yang umum digunakan saat ini dengan solusi yang ditawarkan ", False, False),
-        ("SakuRapi Pro", True, False),
-        (".", False, False),
+        ("Ketiga segmen di atas kerap berhenti mencatat pengeluaran setelah satu hingga dua minggu karena hambatan kepraktisan dan biaya pada alternatif yang ada saat ini:", False, False),
     ])
-
-    add_caption(doc, "Tabel 2.2 Perbandingan Alternatif Eksisting dan Nilai Tambah SakuRapi Pro", is_table=True)
-    add_formal_table(
-        doc,
-        headers=["Alternatif Eksisting", "Kelemahan Utama bagi Pengguna", "Solusi SakuRapi Pro"],
-        rows=[
-            [
-                "Spreadsheet / Excel Manual",
-                "Sulit diisi cepat lewat layar ponsel; rumus mudah rusak bila salah ketik.",
-                "Catat Cepat satu baris ('kopi 28rb qris') di HP/laptop plus bonus Workbook 12 Bulan.",
-            ],
-            [
-                "Catatan WA / Notes Ponsel",
-                "Cepat ditulis, tetapi tidak otomatis menghitung sisa jatah harian, amplop, atau rasio cicilan.",
-                "Otomatis membaca nominal, kategori, dan dompet lalu menghitung Batas Aman Harian.",
-            ],
-            [
-                "Aplikasi Budgeting Asing",
-                "Biaya langganan mahal (Rp 75.000–Rp 150.000/bln) dan tidak mengenali istilah lokal (rb/jt/QRIS).",
-                "Harga terjangkau Rp 9.900/bulan dengan parser Bahasa Indonesia dan siklus gajian tgl 1–28.",
-            ],
-        ],
-        col_widths_cm=[3.5, 5.2, 5.3],
-        font_size=9.5,
-        bold_first_col=True,
-    )
+    add_bullet_parts(doc, [
+        ("Spreadsheet / Excel Manual: ", True, False),
+        ("Sulit diisi cepat lewat layar ponsel dan rumusnya rentan rusak jika salah ketik. SakuRapi mengatasinya dengan Catat Cepat satu baris ('kopi 28rb qris') di HP maupun laptop serta tetap menyertakan bonus Workbook Excel 12 Bulan.", False, False),
+    ])
+    add_bullet_parts(doc, [
+        ("Catatan WA / Notes Ponsel: ", True, False),
+        ("Cepat ditulis, tetapi tidak otomatis menghitung sisa jatah harian, amplop budget, maupun rasio cicilan. SakuRapi membaca nominal, kategori, dan dompet secara otomatis untuk menghitung Batas Aman Harian.", False, False),
+    ])
+    add_bullet_parts(doc, [
+        ("Aplikasi Budgeting Asing: ", True, False),
+        ("Biaya langganannya mahal (Rp 75.000–Rp 150.000/bulan) dan tidak mengenali istilah lokal (rb, jt, QRIS). SakuRapi hadir seharga Rp 9.900/bulan dengan parser Bahasa Indonesia dan siklus gajian fleksibel tanggal 1–28.", False, False),
+    ])
 
     add_heading_2(doc, "2.3 Strategi Penetapan Harga, Unit Economics, dan Monetisasi Lynk.id")
     add_body_parts(doc, [

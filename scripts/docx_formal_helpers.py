@@ -133,6 +133,17 @@ def add_body_parts(doc: Document, parts: list[tuple[str, bool, bool]], indent: b
         style_run(r, size=12, bold=b, italic=it)
 
 
+def add_bullet_parts(doc: Document, parts: list[tuple[str, bool, bool]]) -> None:
+    p = doc.add_paragraph(style="List Bullet")
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.line_spacing = 1.4
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(4)
+    for txt, b, it in parts:
+        r = p.add_run(txt)
+        style_run(r, size=11.5, bold=b, italic=it)
+
+
 def add_caption(doc: Document, text: str, is_table: bool = False) -> None:
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
